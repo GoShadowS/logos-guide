@@ -40,19 +40,15 @@ internal class AppUpdateRepository(context: Context) {
                 throw IOException("GitHub release lookup returned HTTP ${connection.responseCode}")
             }
             val release = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
-            val versionName = release.optString("tag_name").removePrefix("v")
-            if (!isNewerVersion(versionName, BuildConfig.VERSION_NAME)) return@withContext null
-            val expectedAssetName = "logos-guide-$versionName.apk"
             val assets = release.optJSONArray("assets") ?: throw IOException("GitHub release has no assets")
-            var asset: JSONObject? = null
-            for (index in 0 until assets.length()) {
-                val candidate = assets.optJSONObject(index) ?: continue
-                if (candidate.optString("name") == expectedAssetName) {
-                    asset = candidate
-                    break
-                }
-            }
-            val selectedAsset = asset ?: throw IOException("GitHub release is missing $expectedAssetName")
+            val assetMetadata = (0 until assets.length()).mapNotNull { index -> assets.optJSONObject(index) }
+            val versionedApk = resolveVersionedApkAsset(
+                tagName = release.optString("tag_name"),
+                assetNames = assetMetadata.map { it.optString("name") },
+            ) ?: throw IOException("GitHub release has no unique, versioned APK asset")
+            if (!isNewerVersion(versionedApk.versionName, BuildConfig.VERSION_NAME)) return@withContext null
+            val selectedAsset = assetMetadata.firstOrNull { it.optString("name") == versionedApk.assetName }
+                ?: throw IOException("GitHub release is missing ${versionedApk.assetName}")
             val downloadUrl = selectedAsset.optString("browser_download_url")
             val downloadUri = Uri.parse(downloadUrl)
             if (
@@ -63,7 +59,7 @@ internal class AppUpdateRepository(context: Context) {
                 throw IOException("GitHub release asset URL is not trusted")
             }
             if (selectedAsset.optLong("size") <= 0L) throw IOException("GitHub release APK is empty")
-            AvailableUpdate(versionName, expectedAssetName, downloadUrl)
+            AvailableUpdate(versionedApk.versionName, versionedApk.assetName, downloadUrl)
         } finally {
             connection.disconnect()
         }
