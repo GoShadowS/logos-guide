@@ -11,3 +11,4 @@
 - [2026-11-21 — схемы пользовательского руководства и полный Markdown-аудит](2026-11-21-user-guide-diagrams-markdown-audit.md)
 - [2026-11-25 — исправление датировки ревизии и полный Markdown-аудит](2026-11-25-revision-date-correction.md)
 - [2026-11-26 — методическая ревизия десяти репозиториев](2026-11-26-agent-methods-review.md)
+- [2026-12-08 — аудит updater-а и версии APK asset](2026-12-08-updater-asset-version-audit.md)
