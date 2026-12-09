@@ -10,8 +10,8 @@
       "description_ru": "Маршрут в актовый зал проходит только через вход на первом этаже.",
       "description_en": "The assembly hall is reachable only through its first-floor entrance.",
       "nodeId": "1_door_104",
-      "x": 683.3734999999999,
-      "y": 167.4141,
+      "x": 683.35,
+      "y": 167.5,
       "svgElementId": "room_104",
       "svgElementIds": [
         "room_104"
@@ -20,26 +20,26 @@
       "doorNodeIds": [
         "1_door_104"
       ],
-      "centerX": 683.3734999999999,
-      "centerY": 167.4141,
+      "centerX": 683.35,
+      "centerY": 167.5,
       "polygon": [],
       "polygons": [
         [
           {
-            "x": 609.665,
-            "y": 93.0081
+            "x": 609.7,
+            "y": 93.5
           },
           {
-            "x": 757.082,
-            "y": 93.0081
+            "x": 757.0,
+            "y": 93.5
           },
           {
-            "x": 757.082,
-            "y": 241.82010000000002
+            "x": 757.0,
+            "y": 241.5
           },
           {
-            "x": 609.665,
-            "y": 241.82010000000002
+            "x": 609.7,
+            "y": 241.5
           }
         ]
       ],
@@ -1096,224 +1096,28 @@
       "polygons": [
         [
           {
-            "x": 336.687,
-            "y": 179.737
+            "x": 336.5,
+            "y": 179.5
           },
           {
-            "x": 449.692,
-            "y": 179.737
+            "x": 449.0,
+            "y": 179.5
           },
           {
-            "x": 449.73871875000003,
-            "y": 179.74171875
+            "x": 449.0,
+            "y": 241.5
           },
           {
-            "x": 449.78225,
-            "y": 179.75524999999996
+            "x": 383.4,
+            "y": 241.5
           },
           {
-            "x": 449.82165625,
-            "y": 179.77665625
+            "x": 383.4,
+            "y": 209.7
           },
           {
-            "x": 449.856,
-            "y": 179.805
-          },
-          {
-            "x": 449.88434374999997,
-            "y": 179.83934375
-          },
-          {
-            "x": 449.90575,
-            "y": 179.87875
-          },
-          {
-            "x": 449.91928125,
-            "y": 179.92228125
-          },
-          {
-            "x": 449.924,
-            "y": 179.969
-          },
-          {
-            "x": 449.924,
-            "y": 240.889
-          },
-          {
-            "x": 449.91928125000004,
-            "y": 240.93576367187504
-          },
-          {
-            "x": 449.90575,
-            "y": 240.97942187499999
-          },
-          {
-            "x": 449.88434374999997,
-            "y": 241.019025390625
-          },
-          {
-            "x": 449.856,
-            "y": 241.053625
-          },
-          {
-            "x": 449.82165625,
-            "y": 241.08227148437498
-          },
-          {
-            "x": 449.78225,
-            "y": 241.10401562500002
-          },
-          {
-            "x": 449.73871875,
-            "y": 241.117908203125
-          },
-          {
-            "x": 449.692,
-            "y": 241.123
-          },
-          {
-            "x": 383.423,
-            "y": 241.123
-          },
-          {
-            "x": 383.37628125000003,
-            "y": 241.11790820312498
-          },
-          {
-            "x": 383.33275,
-            "y": 241.10401562500002
-          },
-          {
-            "x": 383.29334375,
-            "y": 241.082271484375
-          },
-          {
-            "x": 383.25899999999996,
-            "y": 241.053625
-          },
-          {
-            "x": 383.23065625,
-            "y": 241.019025390625
-          },
-          {
-            "x": 383.20925,
-            "y": 240.979421875
-          },
-          {
-            "x": 383.19571874999997,
-            "y": 240.935763671875
-          },
-          {
-            "x": 383.191,
-            "y": 240.889
-          },
-          {
-            "x": 383.191,
-            "y": 210.895
-          },
-          {
-            "x": 383.15796289062496,
-            "y": 210.56693554687502
-          },
-          {
-            "x": 383.063203125,
-            "y": 210.261359375
-          },
-          {
-            "x": 382.91324804687497,
-            "y": 209.984822265625
-          },
-          {
-            "x": 382.714625,
-            "y": 209.743875
-          },
-          {
-            "x": 382.473861328125,
-            "y": 209.545068359375
-          },
-          {
-            "x": 382.19748437500004,
-            "y": 209.394953125
-          },
-          {
-            "x": 381.892021484375,
-            "y": 209.300080078125
-          },
-          {
-            "x": 381.564,
-            "y": 209.267
-          },
-          {
-            "x": 336.687,
-            "y": 209.267
-          },
-          {
-            "x": 336.64028125,
-            "y": 209.26228125
-          },
-          {
-            "x": 336.59675000000004,
-            "y": 209.24875
-          },
-          {
-            "x": 336.55734375000003,
-            "y": 209.22734375
-          },
-          {
-            "x": 336.523,
-            "y": 209.199
-          },
-          {
-            "x": 336.49465625,
-            "y": 209.16465625
-          },
-          {
-            "x": 336.47325,
-            "y": 209.12525
-          },
-          {
-            "x": 336.45971875,
-            "y": 209.08171875000002
-          },
-          {
-            "x": 336.455,
-            "y": 209.035
-          },
-          {
-            "x": 336.455,
-            "y": 179.969
-          },
-          {
-            "x": 336.45971875,
-            "y": 179.92228125
-          },
-          {
-            "x": 336.47325,
-            "y": 179.87874999999997
-          },
-          {
-            "x": 336.49465625,
-            "y": 179.83934375
-          },
-          {
-            "x": 336.523,
-            "y": 179.805
-          },
-          {
-            "x": 336.55734375,
-            "y": 179.77665625
-          },
-          {
-            "x": 336.59675000000004,
-            "y": 179.75525
-          },
-          {
-            "x": 336.64028125000004,
-            "y": 179.74171875
-          },
-          {
-            "x": 336.687,
-            "y": 179.737
+            "x": 336.5,
+            "y": 209.7
           }
         ]
       ],
@@ -1374,60 +1178,39 @@
       "number": "202",
       "floor": 2,
       "category": "laboratory",
-      "description_ru": "Кабинет химии и биологии с отдельной лаборантской 202; обе зоны подсвечиваются как одно помещение.",
-      "description_en": "Chemistry and biology classroom with a separate laboratory assistant room 202; both areas are highlighted as one destination.",
+      "description_ru": "Совмещённый кабинет химии и биологии №202.",
+      "description_en": "Combined chemistry and biology classroom 202.",
       "nodeId": "2_door_202",
-      "x": 117.00014999999998,
-      "y": 315.4608859843233,
-      "svgElementId": null,
+      "x": 117.0,
+      "y": 286.45,
+      "svgElementId": "room_202_main",
       "svgElementIds": [
-        "room_202_main",
-        "room_202_lab_assistant",
-        "room_202_lab_assistant_detail"
+        "room_202_main"
       ],
       "doorNodeId": "2_door_202",
       "doorNodeIds": [
-        "2_door_202",
-        "2_door_202_lab_assistant"
+        "2_door_202"
       ],
-      "centerX": 117.00014999999998,
-      "centerY": 315.4608859843233,
+      "centerX": 117.0,
+      "centerY": 286.45,
       "polygon": [],
       "polygons": [
         [
           {
-            "x": 147.29299999999998,
-            "y": 328.293
+            "x": 86.0,
+            "y": 244.9
           },
           {
-            "x": 86.70729999999998,
-            "y": 328.293
+            "x": 148.0,
+            "y": 244.9
           },
           {
-            "x": 86.70729999999995,
-            "y": 246.70730000000003
+            "x": 148.0,
+            "y": 328.0
           },
           {
-            "x": 147.29299999999995,
-            "y": 246.70730000000003
-          }
-        ],
-        [
-          {
-            "x": 147.293,
-            "y": 384.293
-          },
-          {
-            "x": 86.7073,
-            "y": 384.293
-          },
-          {
-            "x": 86.7073,
-            "y": 328.70730000000003
-          },
-          {
-            "x": 147.293,
-            "y": 328.70730000000003
+            "x": 86.0,
+            "y": 328.0
           }
         ]
       ],
@@ -1435,19 +1218,77 @@
         "кабинет химии",
         "химия",
         "биология",
-        "лаборантская 202",
         "кабинет 202"
       ],
       "aliases_en": [
         "chemistry room",
         "biology room",
-        "lab assistant room 202",
         "classroom 202"
       ],
       "role": "laboratory",
       "route_available": true,
-      "geometry_status": "mapped_two_parts",
-      "expected_geometry_parts": 2,
+      "geometry_status": "mapped",
+      "expected_geometry_parts": null,
+      "requiresAccessibility": false
+    },
+    {
+      "id": "room_202_lab_assistant",
+      "name_ru": "Лаборантская кабинета химии и биологии",
+      "name_en": "Chemistry and Biology Lab Assistant Room",
+      "number": "202",
+      "floor": 2,
+      "category": "laboratory",
+      "description_ru": "Лаборантская при кабинете химии и биологии №202.",
+      "description_en": "Lab assistant room for chemistry and biology classroom 202.",
+      "nodeId": "2_door_202_lab_assistant",
+      "x": 117.0,
+      "y": 355.75,
+      "svgElementId": "room_202_lab_assistant",
+      "svgElementIds": [
+        "room_202_lab_assistant",
+        "room_202_lab_assistant_detail"
+      ],
+      "doorNodeId": "2_door_202_lab_assistant",
+      "doorNodeIds": [
+        "2_door_202_lab_assistant"
+      ],
+      "centerX": 117.0,
+      "centerY": 355.75,
+      "polygon": [],
+      "polygons": [
+        [
+          {
+            "x": 86.0,
+            "y": 328.0
+          },
+          {
+            "x": 148.0,
+            "y": 328.0
+          },
+          {
+            "x": 148.0,
+            "y": 383.5
+          },
+          {
+            "x": 86.0,
+            "y": 383.5
+          }
+        ]
+      ],
+      "aliases_ru": [
+        "лаборантская 202",
+        "лаборантская",
+        "лаборантская кабинета химии и биологии"
+      ],
+      "aliases_en": [
+        "lab assistant room 202",
+        "laboratory assistant room",
+        "chemistry lab assistant room"
+      ],
+      "role": "laboratory",
+      "route_available": true,
+      "geometry_status": "mapped",
+      "expected_geometry_parts": null,
       "requiresAccessibility": false
     },
     {
@@ -1476,36 +1317,28 @@
       "polygons": [
         [
           {
-            "x": 61.2932,
-            "y": 459.707
+            "x": 0.0,
+            "y": 417.0
           },
           {
-            "x": 61.2932,
-            "y": 477.63
+            "x": 62.0,
+            "y": 417.0
           },
           {
-            "x": 78.0295,
-            "y": 477.63
+            "x": 62.0,
+            "y": 477.0
           },
           {
-            "x": 77.7932,
-            "y": 496.351
+            "x": 86.0,
+            "y": 477.0
           },
           {
-            "x": 77.7932,
-            "y": 559.34
+            "x": 86.0,
+            "y": 560.0
           },
           {
-            "x": 0.709229,
-            "y": 559.34
-          },
-          {
-            "x": 0.950439,
-            "y": 459.707
-          },
-          {
-            "x": 61.2932,
-            "y": 459.707
+            "x": 0.0,
+            "y": 560.0
           }
         ]
       ],
@@ -1948,89 +1781,114 @@
       "number": "225",
       "floor": 2,
       "category": "laboratory",
-      "description_ru": "Лаборатория биотехнических и медицинских аппаратов. На плане номер 225 также подписан у отдельного практического помещения; эта дополнительная зона включена в подсветку и требует подтверждения.",
-      "description_en": "Laboratory for biotechnical and medical equipment. The plan labels a separate adjacent practical room 225; that extra area is highlighted but should be verified.",
+      "description_ru": "Лаборатория биотехнических и медицинских аппаратов №225.",
+      "description_en": "Laboratory for biotechnical and medical equipment 225.",
       "nodeId": "2_door_225_lab",
-      "x": 114.83692018215736,
-      "y": 478.93826451796406,
-      "svgElementId": null,
+      "x": 117.0,
+      "y": 488.5,
+      "svgElementId": "room_225",
       "svgElementIds": [
-        "room_225",
-        "room_225_practical"
+        "room_225"
       ],
       "doorNodeId": "2_door_225_lab",
       "doorNodeIds": [
-        "2_door_225_lab",
-        "2_door_225_practical"
+        "2_door_225_lab"
       ],
-      "centerX": 114.83692018215736,
-      "centerY": 478.93826451796406,
+      "centerX": 117.0,
+      "centerY": 488.5,
       "polygon": [],
       "polygons": [
         [
           {
-            "x": 86.9773,
-            "y": 431.707
+            "x": 86.0,
+            "y": 417.0
           },
           {
-            "x": 86.9773,
-            "y": 477.629
+            "x": 148.0,
+            "y": 417.0
           },
           {
-            "x": 77.7351,
-            "y": 477.629
+            "x": 148.0,
+            "y": 560.0
           },
           {
-            "x": 77.7351,
-            "y": 559.339
-          },
-          {
-            "x": 147.707,
-            "y": 559.339
-          },
-          {
-            "x": 147.707,
-            "y": 431.707
-          },
-          {
-            "x": 86.9773,
-            "y": 431.707
-          }
-        ],
-        [
-          {
-            "x": 147.79013,
-            "y": 383.50013
-          },
-          {
-            "x": 86.97703,
-            "y": 383.50013
-          },
-          {
-            "x": 86.97703,
-            "y": 416.49953
-          },
-          {
-            "x": 147.79013,
-            "y": 416.49953
+            "x": 86.0,
+            "y": 560.0
           }
         ]
       ],
       "aliases_ru": [
         "биотехнические аппараты",
         "медицинские аппараты",
-        "практический кабинет 225",
         "лаборатория 225"
       ],
       "aliases_en": [
         "biotechnical devices",
         "medical devices laboratory",
-        "practical room 225"
+        "biotechnical equipment laboratory"
       ],
       "role": "laboratory",
       "route_available": true,
-      "geometry_status": "related_area_to_verify",
-      "expected_geometry_parts": 2,
+      "geometry_status": "mapped",
+      "expected_geometry_parts": null,
+      "requiresAccessibility": false
+    },
+    {
+      "id": "room_225_practical",
+      "name_ru": "Практический кабинет",
+      "name_en": "Practical Classroom",
+      "number": "225",
+      "floor": 2,
+      "category": "classroom",
+      "description_ru": "Практический кабинет №225 на втором этаже.",
+      "description_en": "Practical classroom 225 on the second floor.",
+      "nodeId": "2_door_225_practical",
+      "x": 117.0,
+      "y": 400.25,
+      "svgElementId": "room_225_practical",
+      "svgElementIds": [
+        "room_225_practical"
+      ],
+      "doorNodeId": "2_door_225_practical",
+      "doorNodeIds": [
+        "2_door_225_practical"
+      ],
+      "centerX": 117.0,
+      "centerY": 400.25,
+      "polygon": [],
+      "polygons": [
+        [
+          {
+            "x": 86.0,
+            "y": 383.5
+          },
+          {
+            "x": 148.0,
+            "y": 383.5
+          },
+          {
+            "x": 148.0,
+            "y": 417.0
+          },
+          {
+            "x": 86.0,
+            "y": 417.0
+          }
+        ]
+      ],
+      "aliases_ru": [
+        "практический кабинет 225",
+        "практический кабинет",
+        "практика 225"
+      ],
+      "aliases_en": [
+        "practical room 225",
+        "practical classroom"
+      ],
+      "role": "classroom",
+      "route_available": true,
+      "geometry_status": "mapped",
+      "expected_geometry_parts": null,
       "requiresAccessibility": false
     },
     {
@@ -2155,81 +2013,113 @@
       "number": "230",
       "floor": 2,
       "category": "laboratory",
-      "description_ru": "Электрорадиомонтажная и связанная с ней лаборантская 230. На плане это два смежных контура с отдельными входами.",
-      "description_en": "Electrical and radio assembly workshop and its associated laboratory assistant room 230. The SVG shows two adjoining areas with separate doors.",
+      "description_ru": "Электрорадиомонтажная мастерская №230.",
+      "description_en": "Electrical and radio assembly workshop 230.",
       "nodeId": "2_door_230_main",
-      "x": 342.6185284587747,
-      "y": 126.12856301688429,
-      "svgElementId": null,
+      "x": 307.35,
+      "y": 126.0,
+      "svgElementId": "room_230_main",
       "svgElementIds": [
-        "room_230_main",
-        "room_230_lab_assistant"
+        "room_230_main"
       ],
       "doorNodeId": "2_door_230_main",
       "doorNodeIds": [
-        "2_door_230_main",
-        "2_door_230_assistant"
+        "2_door_230_main"
       ],
-      "centerX": 342.6185284587747,
-      "centerY": 126.12856301688429,
+      "centerX": 307.35,
+      "centerY": 126.0,
       "polygon": [],
       "polygons": [
         [
           {
-            "x": 258.102,
-            "y": 95.4862
+            "x": 258.1,
+            "y": 95.5
           },
           {
-            "x": 356.6287,
-            "y": 95.4862
+            "x": 356.6,
+            "y": 95.5
           },
           {
-            "x": 356.6287,
-            "y": 156.7708
+            "x": 356.6,
+            "y": 156.5
           },
           {
-            "x": 258.102,
-            "y": 156.7708
-          }
-        ],
-        [
-          {
-            "x": 426.164,
-            "y": 94.7793
-          },
-          {
-            "x": 426.164,
-            "y": 157.478
-          },
-          {
-            "x": 356.394,
-            "y": 157.478
-          },
-          {
-            "x": 356.394,
-            "y": 94.7793
-          },
-          {
-            "x": 426.164,
-            "y": 94.7793
+            "x": 258.1,
+            "y": 156.5
           }
         ]
       ],
       "aliases_ru": [
         "электрорадиомонтажная 230",
-        "лаборантская 230",
         "электрорадиомонтаж",
         "электромонтаж"
       ],
       "aliases_en": [
         "electrical radio installation",
-        "lab assistant room 230",
-        "electronics workshop"
+        "electronics workshop",
+        "electrical and radio assembly workshop"
       ],
       "role": "laboratory",
       "route_available": true,
-      "geometry_status": "mapped_two_parts",
-      "expected_geometry_parts": 2,
+      "geometry_status": "mapped",
+      "expected_geometry_parts": null,
+      "requiresAccessibility": false
+    },
+    {
+      "id": "room_230_lab_assistant",
+      "name_ru": "Лаборантская кабинета 230",
+      "name_en": "Laboratory Assistant Room 230",
+      "number": "230",
+      "floor": 2,
+      "category": "laboratory",
+      "description_ru": "Лаборантская при электрорадиомонтажной мастерской №230.",
+      "description_en": "Lab assistant room for electrical and radio assembly workshop 230.",
+      "nodeId": "2_door_230_assistant",
+      "x": 391.05,
+      "y": 126.0,
+      "svgElementId": "room_230_lab_assistant",
+      "svgElementIds": [
+        "room_230_lab_assistant"
+      ],
+      "doorNodeId": "2_door_230_assistant",
+      "doorNodeIds": [
+        "2_door_230_assistant"
+      ],
+      "centerX": 391.05,
+      "centerY": 126.0,
+      "polygon": [],
+      "polygons": [
+        [
+          {
+            "x": 356.6,
+            "y": 95.5
+          },
+          {
+            "x": 425.5,
+            "y": 95.5
+          },
+          {
+            "x": 425.5,
+            "y": 156.5
+          },
+          {
+            "x": 356.6,
+            "y": 156.5
+          }
+        ]
+      ],
+      "aliases_ru": [
+        "лаборантская 230",
+        "лаборантская"
+      ],
+      "aliases_en": [
+        "lab assistant room 230",
+        "laboratory assistant room"
+      ],
+      "role": "laboratory",
+      "route_available": true,
+      "geometry_status": "mapped",
+      "expected_geometry_parts": null,
       "requiresAccessibility": false
     },
     {
@@ -2430,36 +2320,37 @@
       "description_ru": "Гардероб первого этажа.",
       "description_en": "First-floor cloakroom.",
       "nodeId": "1_door_cloakroom",
-      "x": 498.75360000000006,
-      "y": 210.43005000000002,
+      "x": 498.5,
+      "y": 210.5,
       "svgElementId": "room_cloakroom",
       "svgElementIds": [
         "room_cloakroom"
       ],
       "doorNodeId": "1_door_cloakroom",
       "doorNodeIds": [
-        "1_door_cloakroom"
+        "1_door_cloakroom",
+        "1_door_cloakroom_hall"
       ],
-      "centerX": 498.75360000000006,
-      "centerY": 210.43005000000002,
+      "centerX": 498.5,
+      "centerY": 210.5,
       "polygon": [],
       "polygons": [
         [
           {
-            "x": 448.762,
-            "y": 179.04
+            "x": 449.0,
+            "y": 179.5
           },
           {
-            "x": 548.7452,
-            "y": 179.04
+            "x": 548.0,
+            "y": 179.5
           },
           {
-            "x": 548.7452,
-            "y": 241.8201
+            "x": 548.0,
+            "y": 241.5
           },
           {
-            "x": 448.762,
-            "y": 241.8201
+            "x": 449.0,
+            "y": 241.5
           }
         ]
       ],
@@ -2612,7 +2503,7 @@
       "description_en": "West staircase on the first floor.",
       "nodeId": "1_stairs_west",
       "x": 31.0,
-      "y": 354.0,
+      "y": 353.0,
       "svgElementId": "room_stairs_west_1",
       "svgElementIds": [
         "room_stairs_west_1"
@@ -2622,25 +2513,25 @@
         "1_stairs_west"
       ],
       "centerX": 31.0,
-      "centerY": 354.0,
+      "centerY": 353.0,
       "polygon": [],
       "polygons": [
         [
           {
             "x": 0.0,
-            "y": 386.0
-          },
-          {
-            "x": 62.0,
-            "y": 386.0
+            "y": 322.0
           },
           {
             "x": 62.0,
             "y": 322.0
+          },
+          {
+            "x": 62.0,
+            "y": 384.0
           },
           {
             "x": 0.0,
-            "y": 322.0
+            "y": 384.0
           }
         ]
       ],
@@ -2670,8 +2561,8 @@
       "description_ru": "Центральная лестница первого этажа.",
       "description_en": "Central staircase on the first floor.",
       "nodeId": "1_stairs_central",
-      "x": 344.8391151667025,
-      "y": 218.96746980015956,
+      "x": 350.0,
+      "y": 225.0,
       "svgElementId": "room_stairs_central_1",
       "svgElementIds": [
         "room_stairs_central_1"
@@ -2680,38 +2571,34 @@
       "doorNodeIds": [
         "1_stairs_central"
       ],
-      "centerX": 344.8391151667025,
-      "centerY": 218.96746980015956,
+      "centerX": 350.0,
+      "centerY": 225.0,
       "polygon": [],
       "polygons": [
         [
           {
-            "x": 335.525,
-            "y": 179.737
+            "x": 317.6,
+            "y": 179.5
           },
           {
-            "x": 335.525,
-            "y": 209.732
+            "x": 336.5,
+            "y": 179.5
           },
           {
-            "x": 381.796,
-            "y": 209.732
+            "x": 336.5,
+            "y": 209.7
           },
           {
-            "x": 381.796,
-            "y": 241.123
+            "x": 383.4,
+            "y": 209.7
           },
           {
-            "x": 317.621,
-            "y": 241.123
+            "x": 383.4,
+            "y": 241.5
           },
           {
-            "x": 317.621,
-            "y": 179.737
-          },
-          {
-            "x": 335.525,
-            "y": 179.737
+            "x": 317.6,
+            "y": 241.5
           }
         ]
       ],
@@ -3043,7 +2930,7 @@
       "description_en": "West staircase on the second floor.",
       "nodeId": "2_stairs_west",
       "x": 31.0,
-      "y": 447.5,
+      "y": 374.1,
       "svgElementId": "room_stairs_west_2",
       "svgElementIds": [
         "room_stairs_west_2"
@@ -3053,28 +2940,24 @@
         "2_stairs_west"
       ],
       "centerX": 31.0,
-      "centerY": 447.5,
+      "centerY": 374.1,
       "polygon": [],
       "polygons": [
         [
           {
+            "x": 0.0,
+            "y": 331.2
+          },
+          {
+            "x": 62.0,
+            "y": 331.2
+          },
+          {
             "x": 62.0,
             "y": 417.0
           },
           {
             "x": 0.0,
-            "y": 417.0
-          },
-          {
-            "x": 0.0,
-            "y": 478.0
-          },
-          {
-            "x": 62.0,
-            "y": 478.0
-          },
-          {
-            "x": 62.0,
             "y": 417.0
           }
         ]
@@ -3105,8 +2988,8 @@
       "description_ru": "Центральная лестница второго этажа.",
       "description_en": "Central staircase on the second floor.",
       "nodeId": "2_stairs_central",
-      "x": 357.10107999999974,
-      "y": 213.55252999999988,
+      "x": 357.35,
+      "y": 213.55,
       "svgElementId": "room_stairs_central_2",
       "svgElementIds": [
         "room_stairs_central_2"
@@ -3115,26 +2998,26 @@
       "doorNodeIds": [
         "2_stairs_central"
       ],
-      "centerX": 357.10107999999974,
-      "centerY": 213.55252999999988,
+      "centerX": 357.35,
+      "centerY": 213.55,
       "polygon": [],
       "polygons": [
         [
           {
-            "x": 391.98613,
-            "y": 182.20313000000002
+            "x": 322.2,
+            "y": 182.2
           },
           {
-            "x": 322.21603,
-            "y": 182.20313000000002
+            "x": 392.5,
+            "y": 182.2
           },
           {
-            "x": 322.21603,
-            "y": 244.90193
+            "x": 392.5,
+            "y": 244.89999999999998
           },
           {
-            "x": 391.98613,
-            "y": 244.90193
+            "x": 322.2,
+            "y": 244.89999999999998
           }
         ]
       ],

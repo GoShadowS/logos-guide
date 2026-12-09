@@ -48,6 +48,23 @@ def point_in_polygon(x: float, y: float, polygon: list[dict]) -> bool:
         previous = current
     return inside
 
+def distance_to_polygon_boundary(x: float, y: float, polygon: list[dict]) -> float:
+    if len(polygon) < 2:
+        return math.inf
+    distances = []
+    for start, end in zip(polygon, polygon[1:] + polygon[:1]):
+        dx = end["x"] - start["x"]
+        dy = end["y"] - start["y"]
+        length_squared = dx * dx + dy * dy
+        projection = 0.0 if length_squared == 0 else (
+            (x - start["x"]) * dx + (y - start["y"]) * dy
+        ) / length_squared
+        projection = min(1.0, max(0.0, projection))
+        nearest_x = start["x"] + projection * dx
+        nearest_y = start["y"] + projection * dy
+        distances.append(math.hypot(x - nearest_x, y - nearest_y))
+    return min(distances)
+
 def segment_crosses_polygon(start: dict, end: dict, polygon: list[dict]) -> bool:
     length = math.hypot(end["x"] - start["x"], end["y"] - start["y"])
     samples = max(2, math.ceil(length * 4))
@@ -204,6 +221,7 @@ def main() -> int:
                 fail("Все проходы в актовый зал 104 должны вести к входу первого этажа")
         allowed_categories = {"classroom", "laboratory", "administrative", "medical", "common", "entrance"}
         official_numbers: set[str] = set()
+        checked_access_nodes: set[str] = set()
         for room in rooms:
             floor = floor_by_number.get(room["floor"])
             if floor is None or any(not room.get(field) for field in ("name_ru", "name_en", "description_ru", "description_en")):
@@ -250,12 +268,43 @@ def main() -> int:
             missing_ids = [ident for ident in element_ids if ident not in svg_ids[room["floor"]]]
             if missing_ids:
                 fail(f"У {room['id']} отсутствуют SVG ID: {missing_ids}")
-            door_ids = list(room.get("doorNodeIds", []))
-            if room.get("doorNodeId"):
+            door_ids = list(dict.fromkeys(room.get("doorNodeIds", [])))
+            if room.get("doorNodeId") and room["doorNodeId"] not in door_ids:
                 door_ids.append(room["doorNodeId"])
+            if room.get("route_available") and room.get("nodeId") not in door_ids:
+                fail(f"У маршрутизируемой комнаты {room['id']} nodeId не входит в список точек доступа")
             for door_id in door_ids:
-                if door_id not in node_by_id:
-                    fail(f"У {room['id']} указан неизвестный door node {door_id}")
+                node = node_by_id.get(door_id)
+                if node is None:
+                    fail(f"У {room['id']} указан неизвестный door/access node {door_id}")
+                if node["floor"] != room["floor"]:
+                    fail(f"У {room['id']} точка доступа {door_id} находится на другом этаже")
+                if not any(door_id in (edge["from"], edge["to"]) for edge in graph["edges"]):
+                    fail(f"Точка доступа {door_id} у {room['id']} не связана с графом")
+                checked_access_nodes.add(door_id)
+                if node.get("type", "").lower() == "door":
+                    if node.get("roomId") != room["id"] or node.get("connectsRoom") != room["id"]:
+                        fail(f"Дверной узел {door_id} не связан с помещением {room['id']}")
+                    polygons = list(room.get("polygons", []))
+                    if room.get("polygon"):
+                        polygons.append(room["polygon"])
+                    if polygons:
+                        boundary_distance = min(
+                            distance_to_polygon_boundary(node["x"], node["y"], polygon)
+                            for polygon in polygons
+                        )
+                        if boundary_distance > 1.5:
+                            fail(
+                                f"Дверной узел {door_id} расположен дальше 1.5 SVG-единицы "
+                                f"от контура {room['id']} ({boundary_distance:.3f})"
+                            )
+                elif room["id"] == "room_hall_1" or room["id"].startswith("room_stairs_"):
+                    # These records use a corridor/stairwell anchor as an access node, not a door.
+                    expected_type = "hallway" if room["id"] == "room_hall_1" else "stairs"
+                    if node.get("type", "").lower() != expected_type or room.get("nodeId") != door_id:
+                        fail(f"Специальная зона {room['id']} должна ссылаться на свой узел типа {expected_type}")
+                elif node.get("roomId") != room["id"] or node.get("connectsRoom") != room["id"]:
+                    fail(f"Точка доступа {door_id} не связана с помещением {room['id']}")
             raw_number = room.get("number")
             if raw_number:
                 official_numbers.update(value for value in re.findall(r"\d+", raw_number) if value in EXPECTED_OFFICIAL_NUMBERS)
@@ -299,6 +348,7 @@ def main() -> int:
                 fail(f"Недостижимы комнаты ({mode}): {unreachable_rooms}")
 
         print(f"OK: этажей={len(floors)}, помещений={len(rooms)}, узлов={len(nodes)}, рёбер={len(graph['edges'])}, закрытых областей={len(areas)}")
+        print(f"Точек доступа проверено: {len(checked_access_nodes)} (этаж, связь с графом/комнатой и близость дверей к контуру)")
         print(f"Официальные номера проверены: {len(EXPECTED_OFFICIAL_NUMBERS)}")
         print("Неразмеченные/недоступные по геометрии:", ", ".join(room["id"] for room in rooms if not room.get("route_available")))
         return 0

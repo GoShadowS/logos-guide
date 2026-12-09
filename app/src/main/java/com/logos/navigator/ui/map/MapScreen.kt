@@ -123,6 +123,7 @@ import com.logos.navigator.data.model.RouteAction
 import com.logos.navigator.data.model.RouteInstruction
 import com.logos.navigator.data.model.Room
 import com.logos.navigator.navigation.GpsAccuracyPolicy
+import com.logos.navigator.navigation.SiteTransitionTimeEstimator
 import com.logos.navigator.ui.MainViewModel
 import com.logos.navigator.utils.categoryLabel
 import com.logos.navigator.utils.formatDistance
@@ -130,6 +131,7 @@ import com.logos.navigator.utils.localizedDescription
 import com.logos.navigator.utils.localizedName
 import com.logos.navigator.utils.localizedTitle
 import kotlinx.coroutines.delay
+import java.time.LocalDateTime
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -982,8 +984,15 @@ private fun RoutePanel(
                         fontWeight = FontWeight.Bold,
                     )
                     if (state.isNavigationStarted && remainingMeters != null) {
-                        val speedMetersPerMinute = state.settings.walkingSpeedKmh * 1_000.0 / 60.0
-                        val remainingMinutes = kotlin.math.ceil(remainingMeters / speedMetersPerMinute).toInt().coerceAtLeast(0)
+                        val remainingSeconds = SiteTransitionTimeEstimator.remainingSeconds(
+                            totalDistanceMeters = state.routeDistanceMeters ?: 0.0,
+                            routeProgress = state.routeProgress,
+                            walkingSpeedKmh = state.settings.walkingSpeedKmh.toDouble(),
+                            route = state.route.orEmpty(),
+                            steps = state.routeSteps,
+                            at = LocalDateTime.now(),
+                        )
+                        val remainingMinutes = kotlin.math.ceil(remainingSeconds / 60.0).toInt().coerceAtLeast(0)
                         Text(
                             stringResource(
                                 R.string.route_remaining_with_time,

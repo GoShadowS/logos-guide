@@ -1,8 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { rooms } from './data.js'
 import { isInsidePlan, planRoomBounds, planSizes, pointInPolygon, roomAccess, roomOutline } from './map-geometry.js'
-import { buildIndoorRoute, buildRouteOptions, calculateIndoorRoute, pickRoute, routeMetrics } from './map-routing.js'
+import { buildIndoorRoute, buildRouteOptions, calculateIndoorRoute, METERS_PER_UNIT, pickRoute, routeMetrics } from './map-routing.js'
 
 function length(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]) }
 
@@ -160,6 +161,16 @@ test('the medical block below room 138 has two rooms reachable on foot', () => {
   checkLeg(doctorToPost.byFloor[1], 1, ['medical-doctor', 'medical-post', 'hall-1'])
 })
 
+test('website route scale mirrors Android metersPerUnit for each floor', () => {
+  const navigationGraph = JSON.parse(
+    readFileSync(new URL('../../app/src/main/assets/navigation_graph.json', import.meta.url), 'utf8'),
+  )
+  const androidMetersPerUnit = Object.fromEntries(
+    navigationGraph.floors.map((floor) => [floor.number, floor.metersPerUnit]),
+  )
+  assert.deepEqual(METERS_PER_UNIT, androidMetersPerUnit)
+})
+
 test('route options list every transfer with distance, time and footsteps', () => {
   const options = buildRouteOptions('canteen', 'library-214')
   assert.equal(options.length, 4, 'лифт плюс три лестницы')
@@ -168,6 +179,11 @@ test('route options list every transfer with distance, time and footsteps', () =
     assert.ok(option.label, 'у варианта есть подпись')
     assert.ok(option.meters > 0 && option.seconds > 0 && option.footsteps > 0)
     assert.ok(option.byFloor[1].points.length && option.byFloor[2].points.length)
+    const mappedMeters = Object.entries(option.byFloor).reduce(
+      (sum, [floor, leg]) => sum + leg.length * METERS_PER_UNIT[floor],
+      0,
+    )
+    assert.equal(option.meters, mappedMeters, 'каждая этажная ветвь использует масштаб этажа из Android')
   }
   assert.ok(options.some((option) => option.kind === 'lift'))
   assert.equal(pickRoute(options, 'lift').transfer.kind, 'lift', 'режим «лифт» возвращает лифт')
@@ -177,16 +193,21 @@ test('route options list every transfer with distance, time and footsteps', () =
   const same = buildRouteOptions('canteen', 'auditorium-104')
   assert.equal(same.length, 1)
   assert.equal(same[0].kind, 'same')
-  assert.ok(same[0].meters > 0)
+  assert.equal(same[0].meters, same[0].length * METERS_PER_UNIT[1])
+
+  const sameSecondFloor = buildRouteOptions('library-214', 'radio-lab-228')
+  assert.equal(sameSecondFloor.length, 1)
+  assert.equal(sameSecondFloor[0].meters, sameSecondFloor[0].length * METERS_PER_UNIT[2])
 
   const nowhere = buildRouteOptions('canteen', 'no-such-room')
   assert.equal(nowhere.length, 0)
 
   // Метрики согласованы друг с другом: шаги ≈ длина шага, минуты из секунд.
-  const metrics = routeMetrics(196, 'lift')  // 20 метров + ожидание лифта
-  assert.equal(Math.round(metrics.meters), 20)
-  assert.equal(metrics.footsteps, 29)
-  assert.equal(metrics.seconds, 20 / 1.25 + 45)
+  const metrics = routeMetrics(196, 'lift', 1)
+  const expectedMeters = 196 * METERS_PER_UNIT[1]
+  assert.equal(metrics.meters, expectedMeters)
+  assert.equal(metrics.footsteps, Math.round(expectedMeters / 0.7))
+  assert.equal(metrics.seconds, expectedMeters / 1.25 + 45)
 })
 
 test('guides name the rooms passed on the way, the next turn and the side of the target door', () => {

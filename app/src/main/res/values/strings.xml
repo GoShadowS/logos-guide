@@ -315,6 +315,12 @@
     <string name="about_license_open">Read the full Apache License 2.0</string>
     <string name="about_website_title">Project website</string>
     <string name="about_open_website">Open logos-guide.ru</string>
+    <string name="about_feedback_title">Send feedback</string>
+    <string name="about_feedback_description">Report a problem, suggest an idea or ask a question on the website. Internet required.</string>
+    <string name="feedback_title">Send feedback</string>
+    <string name="feedback_disclosure">The form opens on logos-guide.ru in your browser and needs an internet connection. The website receives the category and message, browser details and, when available, the referring page. It keeps an unsent category/message draft in browser storage until you send or erase it. Contact details are optional and sent only with consent in the form. This app does not send your GPS coordinates to the form. The browser controls any pages you open after leaving the app.</string>
+    <string name="feedback_open_form">Open feedback form</string>
+    <string name="feedback_open_error">Could not open the form. Check that a browser is installed and enabled.</string>
     <string name="about_project_type">Project type</string>
     <string name="about_project_type_value">Individual project</string>
     <string name="about_project_credits">Authorship</string>

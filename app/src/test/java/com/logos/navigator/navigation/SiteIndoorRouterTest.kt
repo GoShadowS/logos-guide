@@ -11,6 +11,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalDateTime
 import kotlin.math.abs
 import kotlin.math.hypot
 
@@ -91,6 +92,30 @@ class SiteIndoorRouterTest {
         val transitionEdge = graph.edges.single { it.from == lowerLanding.id && it.to == upperLanding.id }
         assertEquals("elevator", transitionEdge.type)
         assertEquals(4.0, transitionEdge.weight, 0.0)
+
+        val destination = target.copy(x = liftRoute.nodes.last().x, y = liftRoute.nodes.last().y)
+        val routeGraph = SiteIndoorRouter.graphWithRouteTransitions(
+            NavigationData(
+                floors = listOf(
+                    FloorPlan(1, "1 этаж", "floors/floor_1.svg", 758, 552, 0.083333),
+                    FloorPlan(2, "2 этаж", "floors/floor_2.svg", 767, 561, 0.083333),
+                ),
+            ),
+            liftRoute.nodes,
+        )
+        val distances = RouteProgressCalculator.distances(routeGraph, liftRoute.nodes, start, destination)
+        val steps = RouteStepGenerator.generate(
+            graph = routeGraph,
+            path = liftRoute.nodes,
+            destinationName = target.name,
+            totalDistanceMeters = distances.totalMeters,
+        )
+        assertEquals(4.0, steps.single { it.action == RouteAction.ELEVATOR }.distanceMeters, 0.0)
+        assertEquals(
+            distances.totalMeters - 4.0,
+            SiteTransitionTimeEstimator.walkingDistanceMeters(distances.totalMeters, steps),
+            1e-6,
+        )
     }
 
     @Test
@@ -150,7 +175,7 @@ class SiteIndoorRouterTest {
         assertTrue(firstFloorPlan!!.nodes.all { it.floor == 1 })
         assertEquals("door", firstFloorPlan.nodes.last().type)
         assertEquals(610.0, firstFloorPlan.nodes.last().x, 0.0)
-        assertEquals(205.0, firstFloorPlan.nodes.last().y, 0.0)
+        assertEquals(168.0, firstFloorPlan.nodes.last().y, 0.0)
 
         val secondFloorPlan = SiteIndoorRouter.plan(
             start = MapPoint(floor = 2, x = 200f, y = 168f),
@@ -163,7 +188,7 @@ class SiteIndoorRouterTest {
         assertEquals(1, secondFloorPlan.nodes.last().floor)
         assertEquals("door", secondFloorPlan.nodes.last().type)
         assertEquals(610.0, secondFloorPlan.nodes.last().x, 0.0)
-        assertEquals(205.0, secondFloorPlan.nodes.last().y, 0.0)
+        assertEquals(168.0, secondFloorPlan.nodes.last().y, 0.0)
 
         listOf(
             room("room_144", floor = 1, x = 100.0, y = 200.0, routeAvailable = false),
@@ -181,6 +206,82 @@ class SiteIndoorRouterTest {
                 ),
             )
         }
+    }
+
+    @Test
+    fun splitRoomsUseTheirOwnSiteRegionsAndDoorways() {
+        assertEquals("chemistry-biology-202", SiteIndoorRouter.siteRoomKeyForAppRoom("room_202"))
+        assertEquals("assistant-202", SiteIndoorRouter.siteRoomKeyForAppRoom("room_202_lab_assistant"))
+        assertEquals("biotech-lab-225", SiteIndoorRouter.siteRoomKeyForAppRoom("room_225"))
+        assertEquals("practical-225", SiteIndoorRouter.siteRoomKeyForAppRoom("room_225_practical"))
+        assertEquals("electro-radio-230", SiteIndoorRouter.siteRoomKeyForAppRoom("room_230"))
+        assertEquals("assistant-230", SiteIndoorRouter.siteRoomKeyForAppRoom("room_230_lab_assistant"))
+
+        val cases = listOf(
+            room("room_202", 2, 117.0, 286.45) to (86.0 to 263.0),
+            room("room_202_lab_assistant", 2, 117.0, 355.75) to (86.0 to 355.0),
+            room("room_225", 2, 117.0, 488.5) to (86.0 to 450.0),
+            room("room_225_practical", 2, 117.0, 400.25) to (86.0 to 398.0),
+            room("room_230", 2, 307.35, 126.0) to (317.0 to 156.0),
+            room("room_230_lab_assistant", 2, 391.05, 126.0) to (390.0 to 156.0),
+            room("room_207", 2, 38.11, 511.18) to (62.0 to 450.0),
+        )
+
+        cases.forEach { (target, expectedDoor) ->
+            val plan = SiteIndoorRouter.plan(
+                start = MapPoint(floor = 2, x = 200f, y = 168f),
+                target = target,
+                rooms = emptyList(),
+                transition = SiteIndoorRouter.Transition.STAIRS,
+                at = LocalDateTime.of(2026, 1, 15, 8, 0),
+            )
+            assertNotNull("${target.id} should route", plan)
+            assertEquals(target.id, expectedDoor.first, plan!!.nodes.last().x, 0.0)
+            assertEquals(target.id, expectedDoor.second, plan.nodes.last().y, 0.0)
+        }
+    }
+
+    @Test
+    fun fastestAllowedStairwayChangesWhenSiteCrowdSurchargeChanges() {
+        val start = MapPoint(floor = 1, x = 250f, y = 160f)
+        val target = room("room_202", floor = 2, x = 117.0, y = 286.45)
+        val metersPerUnit = mapOf(1 to 0.08332894, 2 to 0.08334442)
+
+        val quiet = SiteIndoorRouter.plan(
+            start = start,
+            target = target,
+            rooms = emptyList(),
+            transition = SiteIndoorRouter.Transition.ANY,
+            walkingSpeedKmh = 4.5,
+            at = LocalDateTime.of(2026, 1, 15, 8, 0),
+            metersPerUnitByFloor = metersPerUnit,
+        )
+        val crowded = SiteIndoorRouter.plan(
+            start = start,
+            target = target,
+            rooms = emptyList(),
+            transition = SiteIndoorRouter.Transition.ANY,
+            walkingSpeedKmh = 4.5,
+            at = LocalDateTime.of(2026, 1, 15, 8, 55),
+            metersPerUnitByFloor = metersPerUnit,
+        )
+
+        assertEquals("stairs-middle", quiet?.transferKind)
+        assertEquals("stairs-west", crowded?.transferKind)
+    }
+
+    @Test
+    fun cloakroomRouteCanUseTheSiteMappedHallEntrance() {
+        val plan = SiteIndoorRouter.plan(
+            start = MapPoint(floor = 1, x = 579f, y = 199f),
+            target = room("room_cloakroom", floor = 1, x = 498.0, y = 210.5),
+            rooms = emptyList(),
+            transition = SiteIndoorRouter.Transition.STAIRS,
+        )
+
+        assertNotNull(plan)
+        assertEquals(548.0, plan!!.nodes.last().x, 0.0)
+        assertEquals(212.0, plan.nodes.last().y, 0.0)
     }
 
     private fun room(
