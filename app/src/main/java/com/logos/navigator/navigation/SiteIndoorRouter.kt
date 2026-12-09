@@ -6,6 +6,7 @@ import com.logos.navigator.data.model.NavNode
 import com.logos.navigator.data.model.NavigationData
 import com.logos.navigator.data.model.Room
 import com.logos.navigator.data.model.SvgPoint
+import java.time.LocalDateTime
 import kotlin.math.abs
 import kotlin.math.hypot
 
@@ -22,7 +23,9 @@ object SiteIndoorRouter {
 
     private data class RoomRegion(val id: String, val floor: Int, val polygon: List<SvgPoint>)
 
-    private data class RoomAccess(val door: SvgPoint, val branch: Branch)
+    private data class RoomDoor(val door: SvgPoint, val branch: Branch)
+
+    private data class RoomAccess(val primary: RoomDoor, val alternate: RoomDoor? = null)
 
     private data class Endpoint(
         val floor: Int,
@@ -30,6 +33,7 @@ object SiteIndoorRouter {
         val branch: Branch,
         val path: List<SvgPoint>,
         val roomId: String? = null,
+        val door: SvgPoint? = null,
     )
 
     private data class Leg(val floor: Int, val points: List<SvgPoint>)
@@ -38,6 +42,7 @@ object SiteIndoorRouter {
         val legs: List<Leg>,
         val transferKind: String,
         val length: Double,
+        val estimatedSeconds: Double,
     )
 
     private val planSizes = mapOf(
@@ -46,66 +51,74 @@ object SiteIndoorRouter {
     )
 
     private val roomRegions = listOf(
-        rect("canteen", 1, 0.0, 0.0, 147.0, 156.0),
-        rect("workshop-115", 1, 148.0, 94.0, 109.0, 62.0),
-        rect("simulator-114", 1, 257.0, 94.0, 84.0, 62.0),
-        rect("academic-office", 1, 341.0, 94.0, 184.0, 62.0),
-        rect("lift-1", 1, 525.0, 94.0, 24.0, 62.0),
-        rect("stairs-north-1", 1, 549.0, 94.0, 61.0, 62.0),
-        rect("auditorium-104", 1, 610.0, 94.0, 147.0, 150.0),
-        rect("class-119", 1, 0.0, 179.0, 62.0, 74.0),
-        rect("class-118", 1, 0.0, 253.0, 62.0, 73.0),
-        rect("toilet-men-1", 1, 86.0, 179.0, 84.0, 32.0),
-        rect("toilet-women-1", 1, 86.0, 210.0, 84.0, 32.0),
-        rect("language-148", 1, 168.0, 179.0, 77.0, 63.0),
-        rect("aerodynamics-120", 1, 244.0, 179.0, 74.0, 63.0),
-        rect("stairs-middle-1", 1, 318.0, 179.0, 64.0, 63.0),
-        rect("director-149", 1, 382.0, 179.0, 68.0, 63.0),
-        rect("changing-room", 1, 449.0, 179.0, 99.0, 63.0),
-        rect("hall-1", 1, 548.0, 179.0, 62.0, 63.0),
-        rect("entrance-1", 1, 548.0, 240.0, 62.0, 24.0),
-        rect("stairs-west-1", 1, 0.0, 322.0, 62.0, 64.0),
-        rect("class-139", 1, 86.0, 306.0, 63.0, 69.0),
-        rect("class-138", 1, 86.0, 375.0, 63.0, 68.0),
+        rect("canteen", 1, 0.0, 0.0, 147.7, 155.5),
+        rect("workshop-115", 1, 147.7, 93.5, 108.3, 62.0),
+        rect("simulator-114", 1, 256.0, 93.5, 84.0, 62.0),
+        rect("academic-office", 1, 340.0, 93.5, 184.0, 62.0),
+        rect("lift-1", 1, 524.0, 93.5, 25.0, 62.0),
+        rect("stairs-north-1", 1, 549.0, 93.5, 60.7, 62.0),
+        rect("auditorium-104", 1, 609.7, 93.5, 147.3, 148.0),
+        rect("class-119", 1, 0.0, 179.5, 62.0, 72.5),
+        rect("class-118", 1, 0.0, 252.0, 62.0, 70.0),
+        rect("toilet-men-1", 1, 86.0, 179.5, 81.9, 31.0),
+        rect("toilet-women-1", 1, 86.0, 210.5, 81.9, 31.0),
+        rect("language-148", 1, 167.9, 179.5, 76.1, 62.0),
+        rect("aerodynamics-120", 1, 244.0, 179.5, 73.6, 62.0),
+        RoomRegion(
+            id = "stairs-middle-1",
+            floor = 1,
+            polygon = polygon(317.6, 179.5, 336.5, 179.5, 336.5, 209.7, 383.4, 209.7, 383.4, 241.5, 317.6, 241.5),
+        ),
+        RoomRegion(
+            id = "director-149",
+            floor = 1,
+            polygon = polygon(336.5, 179.5, 449.0, 179.5, 449.0, 241.5, 383.4, 241.5, 383.4, 209.7, 336.5, 209.7),
+        ),
+        rect("changing-room", 1, 449.0, 179.5, 99.0, 62.0),
+        rect("hall-1", 1, 548.0, 179.5, 61.7, 62.0),
+        rect("entrance-1", 1, 548.0, 241.5, 61.7, 22.2),
+        rect("stairs-west-1", 1, 0.0, 322.0, 62.0, 62.0),
+        rect("class-139", 1, 86.0, 306.0, 63.3, 68.4),
+        rect("class-138", 1, 86.0, 374.4, 63.3, 68.3),
+        rect("medical-post", 1, 86.0, 458.0, 33.0, 10.0),
+        rect("medical-doctor", 1, 119.0, 442.7, 30.3, 25.3),
         rect("class-162", 1, 0.0, 419.0, 62.0, 49.0),
-        rect("training-centre-113", 1, 0.0, 468.0, 149.0, 84.0),
+        rect("training-centre-113", 1, 0.0, 468.0, 149.3, 84.0),
 
-        rect("library-214", 2, 0.0, 0.0, 144.0, 114.0),
-        rect("radio-lab-228", 2, 144.0, 94.0, 115.0, 63.0),
-        rect("electro-radio-230", 2, 259.0, 94.0, 98.0, 63.0),
-        rect("assistant-230", 2, 357.0, 94.0, 66.0, 63.0),
-        rect("uav-lab-209", 2, 423.0, 94.0, 112.0, 63.0),
-        rect("lift-2", 2, 535.0, 94.0, 26.0, 63.0),
-        rect("stairs-north-2", 2, 561.0, 94.0, 49.0, 63.0),
-        rect("meteorology-236", 2, 0.0, 182.0, 62.0, 97.0),
-        rect("toilet-men-2", 2, 86.0, 182.0, 62.0, 32.0),
-        rect("toilet-women-2", 2, 86.0, 214.0, 62.0, 34.0),
-        rect("physics-211", 2, 168.0, 182.0, 154.0, 64.0),
-        rect("stairs-middle-2", 2, 322.0, 182.0, 70.0, 64.0),
-        rect("psychologist-224", 2, 392.0, 182.0, 33.0, 64.0),
-        rect("class-217", 2, 425.0, 182.0, 55.0, 64.0),
-        rect("class-229", 2, 480.0, 182.0, 31.0, 64.0),
-        rect("informatics-222", 2, 511.0, 182.0, 50.0, 64.0),
-        rect("stairs-west-2", 2, 0.0, 279.0, 62.0, 138.0),
-        rect("chemistry-biology-202", 2, 86.0, 245.0, 62.0, 83.0),
-        rect("assistant-202", 2, 86.0, 328.0, 62.0, 55.0),
-        rect("practical-225", 2, 86.0, 383.0, 62.0, 34.0),
+        rect("library-214", 2, 0.0, 0.0, 144.5, 113.0),
+        rect("radio-lab-228", 2, 144.5, 95.5, 113.6, 61.0),
+        rect("electro-radio-230", 2, 258.1, 95.5, 98.5, 61.0),
+        rect("assistant-230", 2, 356.6, 95.5, 68.9, 61.0),
+        rect("uav-lab-209", 2, 425.5, 95.5, 109.1, 61.0),
+        rect("lift-2", 2, 534.6, 95.5, 26.2, 61.0),
+        rect("stairs-north-2", 2, 560.8, 95.5, 49.0, 61.0),
+        rect("meteorology-236", 2, 0.0, 182.2, 62.0, 98.1),
+        rect("toilet-men-2", 2, 86.0, 182.2, 62.0, 31.6),
+        rect("toilet-women-2", 2, 86.0, 213.8, 62.0, 31.1),
+        rect("physics-211", 2, 168.3, 182.2, 153.9, 62.7),
+        rect("stairs-middle-2", 2, 322.2, 182.2, 70.3, 62.7),
+        rect("psychologist-224", 2, 392.5, 182.2, 33.0, 62.7),
+        rect("class-217", 2, 425.5, 182.2, 54.2, 62.7),
+        rect("class-229", 2, 479.7, 182.2, 32.0, 62.7),
+        rect("informatics-222", 2, 511.7, 182.2, 49.1, 62.7),
+        rect("stairs-west-2", 2, 0.0, 331.2, 62.0, 85.8),
+        rect("chemistry-biology-202", 2, 86.0, 244.9, 62.0, 83.1),
+        rect("assistant-202", 2, 86.0, 328.0, 62.0, 55.5),
+        rect("practical-225", 2, 86.0, 383.5, 62.0, 33.5),
         RoomRegion(
             id = "electrical-lab-207",
             floor = 2,
-            polygon = listOf(
-                point(0.0, 417.0), point(62.0, 417.0), point(62.0, 477.0),
-                point(86.0, 477.0), point(86.0, 560.0), point(0.0, 560.0),
-            ),
+            polygon = polygon(0.0, 417.0, 62.0, 417.0, 62.0, 477.0, 86.0, 477.0, 86.0, 560.0, 0.0, 560.0),
         ),
         rect("biotech-lab-225", 2, 86.0, 417.0, 62.0, 143.0),
     )
 
     private val circulation = mapOf(
         1 to listOf(
-            polygon(0.0, 156.0, 610.0, 156.0, 610.0, 179.0, 0.0, 179.0),
+            polygon(0.0, 155.5, 610.0, 155.5, 610.0, 180.0, 0.0, 180.0),
             polygon(62.0, 179.0, 86.0, 179.0, 86.0, 468.0, 62.0, 468.0),
             polygon(548.0, 179.0, 610.0, 179.0, 610.0, 242.0, 548.0, 242.0),
+            polygon(86.0, 442.7, 119.0, 442.7, 119.0, 458.0, 86.0, 458.0),
         ),
         2 to listOf(
             polygon(0.0, 114.0, 144.0, 114.0, 144.0, 182.0, 0.0, 182.0),
@@ -121,21 +134,26 @@ object SiteIndoorRouter {
         "academic-office" to access(412.0, 156.0),
         "lift-1" to access(537.0, 156.0),
         "stairs-north-1" to access(579.0, 156.0),
-        "auditorium-104" to access(610.0, 205.0, Branch.AUDITORIUM),
+        "auditorium-104" to access(610.0, 168.0),
         "class-119" to access(62.0, 246.0, Branch.WEST),
         "class-118" to access(62.0, 294.0, Branch.WEST),
         "toilet-men-1" to access(86.0, 205.0, Branch.WEST),
         "toilet-women-1" to access(86.0, 237.0, Branch.WEST),
         "language-148" to access(183.0, 181.0),
         "aerodynamics-120" to access(261.0, 181.0),
-        "stairs-middle-1" to access(359.0, 181.0),
-        "director-149" to access(416.0, 181.0),
-        "changing-room" to access(505.0, 181.0),
+        "stairs-middle-1" to access(327.0, 181.0),
+        "director-149" to access(359.0, 181.0),
+        "changing-room" to RoomAccess(
+            primary = RoomDoor(point(505.0, 181.0), Branch.MAIN),
+            alternate = RoomDoor(point(548.0, 212.0), Branch.HALL),
+        ),
         "hall-1" to access(579.0, 179.0, Branch.HALL),
         "entrance-1" to access(579.0, 241.0, Branch.HALL),
         "stairs-west-1" to access(62.0, 354.0, Branch.WEST),
         "class-139" to access(86.0, 367.0, Branch.WEST),
         "class-138" to access(86.0, 434.0, Branch.WEST),
+        "medical-post" to access(103.0, 457.5, Branch.WEST),
+        "medical-doctor" to access(118.5, 452.5, Branch.WEST),
         "class-162" to access(62.0, 450.0, Branch.WEST),
         "training-centre-113" to access(73.0, 468.0, Branch.WEST),
 
@@ -177,7 +195,8 @@ object SiteIndoorRouter {
         "room_education_department" to listOf("academic-office"),
         "room_148" to listOf("language-148"),
         "room_149" to listOf("director-149"),
-        "room_202" to listOf("chemistry-biology-202", "assistant-202"),
+        "room_202" to listOf("chemistry-biology-202"),
+        "room_202_lab_assistant" to listOf("assistant-202"),
         "room_207" to listOf("electrical-lab-207"),
         "room_209" to listOf("uav-lab-209"),
         "room_211" to listOf("physics-211"),
@@ -186,10 +205,12 @@ object SiteIndoorRouter {
         "room_217" to listOf("class-217"),
         "room_222" to listOf("informatics-222"),
         "room_224" to listOf("psychologist-224"),
-        "room_225" to listOf("biotech-lab-225", "practical-225"),
+        "room_225" to listOf("biotech-lab-225"),
+        "room_225_practical" to listOf("practical-225"),
         "room_228" to listOf("radio-lab-228"),
         "room_229" to listOf("class-229"),
-        "room_230" to listOf("electro-radio-230", "assistant-230"),
+        "room_230" to listOf("electro-radio-230"),
+        "room_230_lab_assistant" to listOf("assistant-230"),
         "room_hall_1" to listOf("hall-1"),
         "room_entrance_main" to listOf("entrance-1"),
         "room_cloakroom" to listOf("changing-room"),
@@ -229,39 +250,79 @@ object SiteIndoorRouter {
         transition: Transition,
         startRoomId: String? = null,
         routeSession: Long = 0L,
+        walkingSpeedKmh: Double = DEFAULT_WALKING_SPEED_KMH,
+        at: LocalDateTime = LocalDateTime.now(),
+        metersPerUnitByFloor: Map<Int, Double> = emptyMap(),
     ): RoutePlan? {
         if (!target.routeAvailable || target.nodeId.isNullOrBlank()) return null
         if (!isInsideCollege(start.floor, start.x.toDouble(), start.y.toDouble(), rooms)) return null
 
         val targetKey = siteRoomKeyAtTarget(target) ?: return null
-        val from = endpointForManual(start, rooms, startRoomId) ?: return null
-        val to = endpointForRoom(targetKey) ?: return null
+        val fromEndpoints = endpointOptionsForManual(start, rooms, startRoomId)
+        if (fromEndpoints.isEmpty()) return null
+        val targetEndpoints = endpointOptionsForRoom(targetKey)
+        if (targetEndpoints.isEmpty()) return null
 
         val legs: List<Leg>
         val transferKind: String?
-        if (from.floor == to.floor) {
-            val points = if (from.roomId == targetKey) {
+        if (fromEndpoints.first().floor == targetEndpoints.first().floor) {
+            val points = if (fromEndpoints.any { it.roomId == targetKey }) {
                 listOf(point(start.x.toDouble(), start.y.toDouble()))
             } else {
-                walk(from, to)
+                fromEndpoints.asSequence()
+                    .flatMap { from -> targetEndpoints.asSequence().map { to -> walk(from, to) } }
+                    .filter(List<SvgPoint>::isNotEmpty)
+                    .minByOrNull(::pathLength)
+                    ?: return null
             }
-            if (points.isEmpty()) return null
-            legs = listOf(Leg(from.floor, points))
+            legs = listOf(Leg(fromEndpoints.first().floor, points))
             transferKind = null
         } else {
-            val candidates = transferKeys(transition).mapNotNull { key ->
-                val departure = endpointForRoom("$key-${from.floor}") ?: return@mapNotNull null
-                val arrival = endpointForRoom("$key-${to.floor}") ?: return@mapNotNull null
-                val firstLeg = walk(from, departure)
-                val secondLeg = walk(arrival, to)
-                if (firstLeg.isEmpty() || secondLeg.isEmpty()) return@mapNotNull null
-                Candidate(
-                    legs = listOf(Leg(from.floor, firstLeg), Leg(to.floor, secondLeg)),
-                    transferKind = key,
-                    length = pathLength(firstLeg) + pathLength(secondLeg),
-                )
+            val candidates = buildList {
+                transferKeys(transition).forEach { key ->
+                    val departures = endpointOptionsForRoom("$key-${fromEndpoints.first().floor}")
+                    val arrivals = endpointOptionsForRoom("$key-${targetEndpoints.first().floor}")
+                    fromEndpoints.forEach { from ->
+                        departures.forEach departure@{ departure ->
+                            val firstLeg = walk(from, departure)
+                            if (firstLeg.isEmpty()) return@departure
+                            arrivals.forEach { arrival ->
+                                targetEndpoints.forEach target@{ to ->
+                                    val secondLeg = walk(arrival, to)
+                                    if (secondLeg.isEmpty()) return@target
+                                    val candidateLegs = listOf(Leg(from.floor, firstLeg), Leg(to.floor, secondLeg))
+                                    // Match final ETA: floor legs use the app's per-floor scale;
+                                    // the synthetic 4 m connector is route progress, not walking distance.
+                                    val walkingMeters = candidateLegs.sumOf { leg ->
+                                        val scale = metersPerUnitByFloor[leg.floor]
+                                            ?.takeIf { it.isFinite() && it > 0.0 }
+                                            ?: DEFAULT_METERS_PER_UNIT
+                                        pathLength(leg.points) * scale
+                                    }
+                                    add(
+                                        Candidate(
+                                            legs = candidateLegs,
+                                            transferKind = key,
+                                            length = pathLength(firstLeg) + pathLength(secondLeg),
+                                            estimatedSeconds = SiteTransitionTimeEstimator.routeSeconds(
+                                                walkingDistanceMeters = walkingMeters,
+                                                walkingSpeedKmh = walkingSpeedKmh,
+                                                transferKind = key,
+                                                at = at,
+                                            ),
+                                        ),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
             }
-            val best = candidates.minByOrNull(Candidate::length) ?: return null
+            val best = candidates.minWithOrNull(
+                compareBy<Candidate> { it.estimatedSeconds }
+                    .thenBy { it.length }
+                    .thenBy { it.transferKind },
+            ) ?: return null
             legs = best.legs
             transferKind = best.transferKind
         }
@@ -283,24 +344,30 @@ object SiteIndoorRouter {
         return if (transitions.isEmpty()) graph else graph.copy(edges = graph.edges + transitions)
     }
 
-    private fun endpointForManual(mapPoint: MapPoint, rooms: List<Room>, preferredRoomId: String?): Endpoint? {
+    private fun endpointOptionsForManual(
+        mapPoint: MapPoint,
+        rooms: List<Room>,
+        preferredRoomId: String?,
+    ): List<Endpoint> {
         val startPoint = point(mapPoint.x.toDouble(), mapPoint.y.toDouble())
         val roomKey = roomKeyAtPoint(mapPoint.floor, startPoint, rooms, preferredRoomId)
         if (roomKey != null) {
-            val roomEndpoint = endpointForRoom(roomKey) ?: return null
-            val door = roomAccess[roomKey]?.door ?: return null
-            val via = if (roomEndpoint.branch == Branch.WEST) {
-                point(door.x, startPoint.y)
-            } else {
-                point(startPoint.x, door.y)
+            return endpointOptionsForRoom(roomKey).mapNotNull { roomEndpoint ->
+                val door = roomEndpoint.door ?: return@mapNotNull null
+                val via = if (roomEndpoint.branch == Branch.WEST) {
+                    point(door.x, startPoint.y)
+                } else {
+                    point(startPoint.x, door.y)
+                }
+                roomEndpoint.copy(path = cleanPath(listOf(startPoint, via) + roomEndpoint.path))
             }
-            return roomEndpoint.copy(path = cleanPath(listOf(startPoint, via) + roomEndpoint.path))
         }
 
-        if (!isInsideCollege(mapPoint.floor, startPoint.x, startPoint.y, rooms)) return null
-        val mainCorridorMaxY = if (mapPoint.floor == 1) 179.0 else 182.0
-        val inMain = startPoint.y >= 156.0 && startPoint.y <= mainCorridorMaxY && startPoint.x <= 610.0
-        val inWest = startPoint.x in 62.0..86.0 && startPoint.y >= 179.0
+        if (!isInsideCollege(mapPoint.floor, startPoint.x, startPoint.y, rooms)) return emptyList()
+        val mainCorridorMaxY = if (mapPoint.floor == 1) 180.0 else 182.2
+        val inMain = startPoint.y >= 155.5 && startPoint.y <= mainCorridorMaxY && startPoint.x <= 610.0
+        val westCorridorStartY = if (mapPoint.floor == 1) 179.0 else 182.0
+        val inWest = startPoint.x in 62.0..86.0 && startPoint.y >= westCorridorStartY
         val inHall = mapPoint.floor == 1 && circulation[1].orEmpty().getOrNull(2)?.let { contains(startPoint, it) } == true
         val anchor: SvgPoint
         val branch: Branch
@@ -327,11 +394,18 @@ object SiteIndoorRouter {
                 path = cleanPath(listOf(startPoint, point(73.0, startPoint.y), anchor))
             }
         }
-        return Endpoint(mapPoint.floor, anchor, branch, path)
+        return listOf(Endpoint(mapPoint.floor, anchor, branch, path))
     }
 
-    private fun endpointForRoom(roomId: String): Endpoint? {
-        val access = roomAccess[roomId] ?: return null
+    private fun endpointOptionsForRoom(roomId: String): List<Endpoint> {
+        val access = roomAccess[roomId] ?: return emptyList()
+        return listOfNotNull(
+            endpointForRoom(roomId, access.primary),
+            access.alternate?.let { endpointForRoom(roomId, it) },
+        )
+    }
+
+    private fun endpointForRoom(roomId: String, access: RoomDoor): Endpoint? {
         val anchor = when (access.branch) {
             Branch.WEST -> point(73.0, access.door.y)
             Branch.HALL, Branch.AUDITORIUM -> point(579.0, 168.0)
@@ -340,7 +414,7 @@ object SiteIndoorRouter {
         }
         val path = when (access.branch) {
             Branch.LIBRARY -> listOf(access.door, point(116.0, 126.0), point(73.0, 126.0), anchor)
-            Branch.AUDITORIUM -> listOf(access.door, point(579.0, access.door.y), anchor)
+            Branch.AUDITORIUM, Branch.HALL -> listOf(access.door, point(579.0, access.door.y), anchor)
             else -> listOf(access.door, anchor)
         }
         val floor = roomRegions.firstOrNull { it.id == roomId }?.floor ?: when {
@@ -348,7 +422,14 @@ object SiteIndoorRouter {
             roomId.endsWith("-2") -> 2
             else -> return null
         }
-        return Endpoint(floor, anchor, if (access.branch == Branch.WEST) Branch.WEST else Branch.MAIN, cleanPath(path), roomId)
+        return Endpoint(
+            floor = floor,
+            anchor = anchor,
+            branch = if (access.branch == Branch.WEST) Branch.WEST else Branch.MAIN,
+            path = cleanPath(path),
+            roomId = roomId,
+            door = access.door,
+        )
     }
 
     private fun roomKeyAtPoint(
@@ -494,7 +575,8 @@ object SiteIndoorRouter {
     private fun rect(id: String, floor: Int, x: Double, y: Double, width: Double, height: Double) =
         RoomRegion(id, floor, listOf(point(x, y), point(x + width, y), point(x + width, y + height), point(x, y + height)))
 
-    private fun access(x: Double, y: Double, branch: Branch = Branch.MAIN) = RoomAccess(point(x, y), branch)
+    private fun access(x: Double, y: Double, branch: Branch = Branch.MAIN) =
+        RoomAccess(primary = RoomDoor(point(x, y), branch))
 
     private fun polygon(vararg coordinates: Double): List<SvgPoint> = coordinates.toList()
         .chunked(2)
@@ -504,4 +586,6 @@ object SiteIndoorRouter {
 
     private const val POLYGON_EPSILON = 1e-6
     private const val FLOOR_TRANSITION_METERS = 4.0
+    private const val DEFAULT_METERS_PER_UNIT = 0.083333
+    private const val DEFAULT_WALKING_SPEED_KMH = 4.5
 }

@@ -39,6 +39,7 @@ import com.logos.navigator.navigation.PositionSmoother
 import com.logos.navigator.navigation.RouteProgressCalculator
 import com.logos.navigator.navigation.RouteStepGenerator
 import com.logos.navigator.navigation.SiteIndoorRouter
+import com.logos.navigator.navigation.SiteTransitionTimeEstimator
 import com.logos.navigator.utils.appLocale
 import com.logos.navigator.utils.localizedContext
 import com.logos.navigator.utils.localizedName
@@ -53,9 +54,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.File
+import java.time.LocalDateTime
 import java.util.Locale
 import kotlin.math.abs
-import kotlin.math.ceil
 import kotlin.math.hypot
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
@@ -855,6 +856,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         val transition = routeTransition(state.settings)
+        val routeAt = LocalDateTime.now()
+        val metersPerUnitByFloor = graph.floors.associate { it.number to it.metersPerUnit }
         val destination = state.rooms.asSequence()
             .filter { it.role?.equals(role, ignoreCase = true) == true && it.routeAvailable && !it.nodeId.isNullOrBlank() }
             .mapNotNull { room ->
@@ -865,6 +868,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     transition = transition,
                     startRoomId = manualStartRoomId.takeIf { state.locationMode == LocationMode.MANUAL },
                     routeSession = routeSession,
+                    walkingSpeedKmh = state.settings.walkingSpeedKmh.toDouble(),
+                    at = routeAt,
+                    metersPerUnitByFloor = metersPerUnitByFloor,
                 ) ?: return@mapNotNull null
                 val routeGraph = SiteIndoorRouter.graphWithRouteTransitions(graph, plan.nodes)
                 val destinationDoor = routeDestinationAtDoor(room, plan.nodes)
@@ -943,6 +949,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
 
+        val routeAt = LocalDateTime.now()
         val plan = SiteIndoorRouter.plan(
             start = position,
             target = room,
@@ -950,6 +957,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             transition = routeTransition(current.settings),
             startRoomId = manualStartRoomId.takeIf { current.locationMode == LocationMode.MANUAL },
             routeSession = routeSession,
+            walkingSpeedKmh = current.settings.walkingSpeedKmh.toDouble(),
+            at = routeAt,
+            metersPerUnitByFloor = graph.floors.associate { it.number to it.metersPerUnit },
         )
         val route = plan?.nodes?.takeIf { it.isNotEmpty() }
         if (route == null) {
@@ -961,8 +971,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val destinationAtDoor = routeDestinationAtDoor(room, route)
         val routeDistances = RouteProgressCalculator.distances(routeGraph, route, position, destinationAtDoor)
         val distance = routeDistances.totalMeters
-        val speedMetersPerMinute = current.settings.walkingSpeedKmh * 1_000.0 / 60.0
-        val minutes = ceil(distance / speedMetersPerMinute).toInt().coerceAtLeast(1)
         val generatedSteps = RouteStepGenerator.generate(
             graph = routeGraph,
             path = route,
@@ -980,6 +988,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 )
             } else instruction
         }
+        val walkingDistance = SiteTransitionTimeEstimator.walkingDistanceMeters(distance, routeSteps)
+        val minutes = SiteTransitionTimeEstimator.minutes(
+            walkingDistanceMeters = walkingDistance,
+            walkingSpeedKmh = current.settings.walkingSpeedKmh.toDouble(),
+            transferKind = plan.transferKind,
+            at = routeAt,
+        )
         _state.update {
             it.copy(
                 destination = room,

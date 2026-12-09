@@ -315,6 +315,12 @@
     <string name="about_license_open">Прочитать полный текст Apache License 2.0</string>
     <string name="about_website_title">Сайт проекта</string>
     <string name="about_open_website">Открыть сайт logos-guide.ru</string>
+    <string name="about_feedback_title">Обратная связь</string>
+    <string name="about_feedback_description">Сообщить о проблеме, предложить идею или задать вопрос на сайте. Нужен интернет.</string>
+    <string name="feedback_title">Обратная связь</string>
+    <string name="feedback_disclosure">Форма откроется в браузере на logos-guide.ru и потребует подключения к интернету. Сайт получит тип обращения, текст, сведения о браузере и, если она доступна, страницу перехода. Несохранённый тип обращения и текст сайт хранит в памяти браузера, пока вы не отправите или не сотрёте черновик. Контакт необязателен и отправляется только с согласием в форме. Приложение не передаёт форме GPS-координаты. После перехода из приложения открываемыми страницами управляет браузер.</string>
+    <string name="feedback_open_form">Открыть форму</string>
+    <string name="feedback_open_error">Не удалось открыть форму. Проверьте, установлен и включён ли браузер.</string>
     <string name="about_project_type">Тип проекта</string>
     <string name="about_project_type_value">Индивидуальный проект</string>
     <string name="about_project_credits">Авторство</string>

@@ -69,6 +69,7 @@ import com.logos.navigator.data.model.AppSettings
 import com.logos.navigator.data.model.LocationMode
 import com.logos.navigator.data.model.StartupLocationMode
 import com.logos.navigator.ui.about.AboutScreen
+import com.logos.navigator.ui.feedback.FeedbackScreen
 import com.logos.navigator.ui.favorites.FavoritesScreen
 import com.logos.navigator.ui.favorites.FavoritesViewModel
 import com.logos.navigator.ui.map.MapScreen
@@ -321,7 +322,7 @@ private fun MainNavigation(
     Scaffold(
         snackbarHost = { SnackbarHost(rootSnackbarHostState) },
         bottomBar = {
-            if (!isTablet && currentRoute != ROUTE_ABOUT && !imeVisible) {
+            if (!isTablet && currentRoute != ROUTE_ABOUT && currentRoute != ROUTE_FEEDBACK && !imeVisible) {
                 NavigationBar {
                     MainTab.entries.forEach { tab ->
                         NavigationBarItem(
@@ -345,7 +346,7 @@ private fun MainNavigation(
                 .padding(contentPadding)
                 .consumeWindowInsets(contentPadding),
         ) {
-            if (isTablet && currentRoute != ROUTE_ABOUT) {
+            if (isTablet && currentRoute != ROUTE_ABOUT && currentRoute != ROUTE_FEEDBACK) {
                 NavigationRail {
                     MainTab.entries.forEach { tab ->
                         NavigationRailItem(
@@ -522,7 +523,11 @@ private fun MainNavigation(
                         onCheckForUpdates = { updateViewModel.checkForUpdates(force = true) },
                         onDownloadUpdate = updateViewModel::downloadUpdate,
                         onInstallUpdate = updateViewModel::installUpdate,
+                        onOpenFeedback = { navigateTo(navController, ROUTE_FEEDBACK) },
                     )
+                }
+                composable(ROUTE_FEEDBACK) {
+                    FeedbackScreen(onBack = { navController.popBackStack() })
                 }
             }
         }
@@ -580,7 +585,7 @@ private fun navigateToTab(navController: NavHostController, route: String) {
 }
 
 private fun navPadding(padding: PaddingValues, route: String?): PaddingValues =
-    if (route == ROUTE_ABOUT) PaddingValues(0.dp) else padding
+    if (route == ROUTE_ABOUT || route == ROUTE_FEEDBACK) PaddingValues(0.dp) else padding
 
 private object AppSettingsIntent {
     fun openAppDetails(context: android.content.Context) {
@@ -600,5 +605,6 @@ private const val ROUTE_FAVORITES = "favorites"
 private const val ROUTE_SEARCH = "search"
 private const val ROUTE_SETTINGS = "settings"
 private const val ROUTE_ABOUT = "about"
+private const val ROUTE_FEEDBACK = "feedback"
 private const val SEARCH_ALL_CATEGORIES = "all"
 private const val SPLASH_DURATION_MS = 900L

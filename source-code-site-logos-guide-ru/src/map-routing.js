@@ -5,19 +5,26 @@ export { planRoomBounds } from './map-geometry.js'
 
 const emptyRoute = { points: [], waypoints: [], guides: [], length: 0 }
 
-// Метрики маршрута. Масштаб плана снят с коридора: его ширина 24.5 единицы
-// при реальных ~2.5 м. Скорость — спокойная походка, плюс накладные расходы
-// на ожидание лифта или подъём по лестнице.
-export const UNITS_PER_METER = 9.8
+// Метрики маршрута используют ту же калибровку viewBox, что и Android
+// navigation_graph.json/map-location.js. Этажи почти одинаковы, но считаются
+// отдельно; среднее оставлено для старых вызовов routeMetrics без floor.
+export const METERS_PER_UNIT = { 1: 0.08332894, 2: 0.08334442 }
+export const UNITS_PER_METER = 1 / ((METERS_PER_UNIT[1] + METERS_PER_UNIT[2]) / 2)
 export const WALKING_METERS_PER_SECOND = 1.25
 export const STRIDE_METERS = 0.7
 export const TRANSFER_SECONDS = { lift: 45, stairs: 30 }
 
-export function routeMetrics(lengthUnits, transferKind = null) {
-  const meters = lengthUnits / UNITS_PER_METER
+const DEFAULT_METERS_PER_UNIT = 1 / UNITS_PER_METER
+
+function routeMetricsFromMeters(meters, transferKind = null) {
   const overhead = transferKind ? TRANSFER_SECONDS[transferKind === 'lift' ? 'lift' : 'stairs'] : 0
   const seconds = meters / WALKING_METERS_PER_SECOND + overhead
   return { meters, seconds, footsteps: Math.round(meters / STRIDE_METERS) }
+}
+
+export function routeMetrics(lengthUnits, transferKind = null, floor = null) {
+  const metersPerUnit = METERS_PER_UNIT[floor] || DEFAULT_METERS_PER_UNIT
+  return routeMetricsFromMeters(lengthUnits * metersPerUnit, transferKind)
 }
 
 const TRANSFER_LABELS = {
@@ -314,7 +321,7 @@ export function buildRouteOptions(start, targetId) {
       byFloor: { [from.floor]: leg },
       transfer: null,
       length: leg.length,
-      ...routeMetrics(leg.length),
+      ...routeMetrics(leg.length, null, from.floor),
     }]
   }
 
@@ -325,13 +332,14 @@ export function buildRouteOptions(start, targetId) {
     const firstLeg = walk(from, departure)
     const secondLeg = walk(arrival, target)
     const length = firstLeg.length + secondLeg.length
+    const meters = firstLeg.length * METERS_PER_UNIT[from.floor] + secondLeg.length * METERS_PER_UNIT[target.floor]
     return {
       kind: key,
       label: TRANSFER_LABELS[key] || key,
       byFloor: { [from.floor]: firstLeg, [target.floor]: secondLeg },
       transfer: transferInfo(key, from.floor, target.floor),
       length,
-      ...routeMetrics(length, key),
+      ...routeMetricsFromMeters(meters, key),
     }
   }).filter(Boolean)
   return candidates.sort((first, second) => (first.seconds - second.seconds) || (first.length - second.length))
