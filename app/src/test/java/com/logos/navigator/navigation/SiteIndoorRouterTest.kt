@@ -93,7 +93,6 @@ class SiteIndoorRouterTest {
         assertEquals("elevator", transitionEdge.type)
         assertEquals(4.0, transitionEdge.weight, 0.0)
 
-        val start = MapPoint(floor = 1, x = 200f, y = 168f)
         val destination = target.copy(x = liftRoute.nodes.last().x, y = liftRoute.nodes.last().y)
         val routeGraph = SiteIndoorRouter.graphWithRouteTransitions(
             NavigationData(
