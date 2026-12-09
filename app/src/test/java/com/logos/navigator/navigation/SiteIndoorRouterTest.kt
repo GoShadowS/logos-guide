@@ -219,13 +219,13 @@ class SiteIndoorRouterTest {
         assertEquals("assistant-230", SiteIndoorRouter.siteRoomKeyForAppRoom("room_230_lab_assistant"))
 
         val cases = listOf(
-            Triple(room("room_202", 2, 117.0, 286.45), 86.0 to 263.0),
-            Triple(room("room_202_lab_assistant", 2, 117.0, 355.75), 86.0 to 355.0),
-            Triple(room("room_225", 2, 117.0, 488.5), 86.0 to 450.0),
-            Triple(room("room_225_practical", 2, 117.0, 400.25), 86.0 to 398.0),
-            Triple(room("room_230", 2, 307.35, 126.0), 317.0 to 156.0),
-            Triple(room("room_230_lab_assistant", 2, 391.05, 126.0), 390.0 to 156.0),
-            Triple(room("room_207", 2, 38.11, 511.18), 62.0 to 450.0),
+            room("room_202", 2, 117.0, 286.45) to (86.0 to 263.0),
+            room("room_202_lab_assistant", 2, 117.0, 355.75) to (86.0 to 355.0),
+            room("room_225", 2, 117.0, 488.5) to (86.0 to 450.0),
+            room("room_225_practical", 2, 117.0, 400.25) to (86.0 to 398.0),
+            room("room_230", 2, 307.35, 126.0) to (317.0 to 156.0),
+            room("room_230_lab_assistant", 2, 391.05, 126.0) to (390.0 to 156.0),
+            room("room_207", 2, 38.11, 511.18) to (62.0 to 450.0),
         )
 
         cases.forEach { (target, expectedDoor) ->
