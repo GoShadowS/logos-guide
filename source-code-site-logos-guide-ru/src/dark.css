@@ -1,0 +1,189 @@
+/* Тёмная тема, последний слой. Подключается после всех остальных стилей
+   (src/main.jsx) и задаёт палитру окончательно: раньше её по очереди
+   перекрашивали refinement.css, soft.css и finish.css, и тема выходила
+   сине-фиолетовой, со свечениями и стеклом.
+
+   Правила простые:
+   — фон и поверхности нейтральные, графитовые, без синего оттенка;
+   — глубину дают граница в один пиксель и ступень яркости, а не тень;
+   — акцент один, синий: ссылки, выбранное, главная кнопка, маршрут;
+   — никаких градиентов, свечений и размытия под панелями.
+   Селектор html:root[…] специфичнее старых, поэтому !important почти не нужен. */
+
+html:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0e0e0f;
+  --surface: #18181b;
+  --surface-soft: #222226;
+  --surface-raised: #2d2d32;
+  --line: rgba(255, 255, 255, .12);
+  --line-strong: rgba(255, 255, 255, .24);
+  --ink: #f5f5f3;
+  --muted: #b4b4ae;
+  --muted-2: #96968f;
+  --blue: #5c95ff;
+  --blue-bright: #5c95ff;
+  --blue-deep: #f5f5f3;
+  --blue-night: #0e0e0f;
+  --blue-pale: #1d2c52;
+  --blue-soft: #182036;
+  --accent-tint: rgba(92, 149, 255, .18);
+  --action-bg: #1f5eff;
+  --action-hover: #3570ff;
+  --glass: #121213;
+  --glass-border: rgba(255, 255, 255, .12);
+  --glass-dark: #121213;
+  --glass-strong: #121213;
+  --rt-glass: #18181b;
+  --map-bg: #121213;
+  --map-room: #26262b;
+  --map-wall: #74747c;
+  --map-label: #ededea;
+  --map-door: #5c95ff;
+  --shadow-rest: none;
+  --shadow-hover: none;
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-md: 0 12px 28px -16px rgba(0, 0, 0, .7);
+  --shadow-lg: 0 18px 44px -18px rgba(0, 0, 0, .8);
+  color: var(--ink);
+  background: var(--bg);
+}
+
+html:root[data-theme='dark'] body { color: var(--ink); background: var(--bg); }
+html:root[data-theme='dark'] ::selection { color: #fff; background: #1f5eff; }
+html:root[data-theme='dark'] :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline-color: #5c95ff; }
+
+/* ---------- Шапка и меню: сплошной фон вместо стекла ---------- */
+html:root[data-theme='dark'] :is(.site-header, .hd-menu, .adm-top) {
+  border-color: var(--line);
+  background: var(--bg);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html:root[data-theme='dark'] .desktop-nav { border-color: var(--line); background: var(--surface); box-shadow: none; }
+html:root[data-theme='dark'] .nav-link { color: var(--muted); }
+html:root[data-theme='dark'] :is(.nav-link:hover, .nav-link-active) { color: var(--ink); }
+html:root[data-theme='dark'] .nav-link-active { background: var(--surface-raised); box-shadow: none; }
+html:root[data-theme='dark'] .nav-badge { border-color: var(--line-strong); color: var(--muted); background: transparent; }
+html:root[data-theme='dark'] :is(.theme-toggle, .search-trigger, .mobile-menu-toggle, .mobile-map-link, .hd-icon, .hd-burger, .nb-toggle) {
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: none;
+}
+html:root[data-theme='dark'] :is(.theme-toggle, .search-trigger, .mobile-menu-toggle, .hd-icon, .hd-burger, .nb-toggle):hover { border-color: var(--line-strong); color: var(--ink); background: var(--surface-soft); transform: none; }
+html:root[data-theme='dark'] .hd-menu-card { border-color: var(--line); background: var(--surface); box-shadow: none; }
+html:root[data-theme='dark'] .hd-menu-card:hover { border-color: var(--line-strong); background: var(--surface-soft); }
+html:root[data-theme='dark'] .hd-menu-card.is-active { border-color: var(--blue); background: var(--accent-tint); }
+/* Цветные плашки значков в меню — в один тон: в темноте семь цветов рябят. */
+html:root[data-theme='dark'] .hd-menu-icon { color: var(--blue); background: var(--surface-raised); }
+html:root[data-theme='dark'] :is(.hd-seg, .adm-seg) { border-color: var(--line); background: var(--surface); }
+html:root[data-theme='dark'] .hd-seg button[aria-pressed='true'] { color: var(--ink); background: var(--surface-raised); box-shadow: none; }
+html:root[data-theme='dark'] :is(.menu-scrim, .hd-scrim, .search-backdrop) { background: rgba(0, 0, 0, .6); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html:root[data-theme='dark'] :is(.search-dialog, .home-search-suggestions, .search-popover) { border-color: var(--line-strong); background: var(--surface); box-shadow: var(--shadow-lg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ---------- Главная ---------- */
+html:root[data-theme='dark'] :is(.home-hero, .home-hero.hero-mesh) { border-bottom: 1px solid var(--line); background: var(--bg); }
+html:root[data-theme='dark'] .hero-mesh::before, html:root[data-theme='dark'] .hero-mesh::after, html:root[data-theme='dark'] .home-hero::before, html:root[data-theme='dark'] .home-hero::after { display: none; }
+/* 3D-корпус за заголовком: серые стены, синий только у маршрута. */
+html:root[data-theme='dark'] .home-hero-scene {
+  --scene-room: rgba(255, 255, 255, .035);
+  --scene-shaft: rgba(255, 255, 255, .02);
+  --scene-wall: rgba(255, 255, 255, .18);
+  --scene-label: rgba(245, 245, 243, .5);
+  --scene-icon: rgba(245, 245, 243, .55);
+  --wall-top: rgba(245, 245, 243, .42);
+  --wall-face: rgba(245, 245, 243, .07);
+  --wall-face-2: rgba(245, 245, 243, .01);
+  --route: #5c95ff;
+  --route-glow: rgba(92, 149, 255, .45);
+  --column: rgba(245, 245, 243, .16);
+  --shade: rgba(14, 14, 15, .96);
+  --shade-mid: rgba(14, 14, 15, .55);
+}
+html:root[data-theme='dark'] .home-hero h1 :is(em, span) { color: var(--ink); }
+html:root[data-theme='dark'] .home-search { border-color: var(--line-strong); background: var(--surface); box-shadow: none; }
+html:root[data-theme='dark'] .home-search:focus-within { border-color: var(--blue); outline-color: var(--blue); }
+html:root[data-theme='dark'] :is(.home-hero .home-map-cta, .home-map-cta, .button-white) { border: 1px solid transparent !important; color: #0e0e0f !important; background: #f5f5f3 !important; box-shadow: none; }
+html:root[data-theme='dark'] :is(.home-hero .home-map-cta, .home-map-cta, .button-white):hover { color: #0e0e0f !important; background: #fff !important; }
+html:root[data-theme='dark'] .home-plain-link { border-color: var(--line-strong); color: var(--ink); background: transparent; }
+html:root[data-theme='dark'] .home-plain-link:hover { background: var(--surface-soft); }
+html:root[data-theme='dark'] .guide-board { --gb-bg: #18181b; --gb-line: rgba(255, 255, 255, .12); --gb-ink: #f5f5f3; --gb-muted: #b4b4ae; --gb-plate-bg: #f5f5f3; --gb-plate-ink: #0e0e0f; --gb-hover: rgba(255, 255, 255, .04); --gb-arrow: #5c95ff; }
+html:root[data-theme='dark'] .guide-board-sign { box-shadow: inset 0 0 0 1px var(--line); }
+html:root[data-theme='dark'] .day-card-lesson { background: var(--surface); }
+
+/* ---------- Кнопки ---------- */
+html:root[data-theme='dark'] :is(.button-primary, .rt-go, .rt-next, .ex-next, .cookie-primary, .route-submit, .walk-next, .tn-enable, .header-cta, .adm-button-primary) {
+  border-color: transparent;
+  color: #fff;
+  background: var(--action-bg);
+  box-shadow: none;
+}
+html:root[data-theme='dark'] :is(.button-primary, .rt-go, .rt-next, .ex-next, .cookie-primary, .route-submit, .walk-next, .tn-enable, .header-cta, .adm-button-primary):hover:not(:disabled) { color: #fff; background: var(--action-hover); filter: none; }
+html:root[data-theme='dark'] :is(.rt-next-done, .walk-next-done) { background: #2f9461; }
+
+/* ---------- Карточки и панели: рамка, без тени и стекла ---------- */
+html:root[data-theme='dark'] :is(.rt-card, .rt-map, .rt-now-card, .rt-controls, .rt-pick, .rt-view, .rt-floors, .mp-map, .mp-detail, .mp-pill, .mp-settings, .day-card, .quick-place-card, .tn-section, .tn-card, .tn-status, .room-card, .directory-card, .service-card, .teacher-card, .start-step, .docs-section, .cookie-banner, .walk, .ai-panel, .report-box, .feedback-card, .here-card, .adm-card, .adm-kpi, .adm-login) {
+  border-color: var(--line);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html:root[data-theme='dark'] :is(.rt-now-card, .rt-controls, .rt-pick, .rt-view, .rt-floors, .mp-pill, .rs-controls button, .rs-hint) { background: var(--surface); }
+html:root[data-theme='dark'] .rs-controls button { border-color: var(--line-strong); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html:root[data-theme='dark'] :is(.site-footer, .footer-top) { border-color: var(--line); background: var(--bg); }
+html:root[data-theme='dark'] .docs-hero { background: var(--surface); }
+html:root[data-theme='dark'] .floor-preview-band { background: var(--surface); }
+
+/* ---------- 3D-карта: графит, синий только у маршрута ---------- */
+html:root[data-theme='dark'] .rs {
+  --rs-bg-1: #121213;
+  --rs-bg-2: #121213;
+  --rs-floor: #1c1c1f;
+  --rs-room: #29292e;
+  --rs-shaft: #3a3a3f;
+  --rs-line: #505057;
+  --rs-label: #b4b4ae;
+  --rs-icon: #5c95ff;
+  --rs-wall-top: #80808a;
+  --rs-wall-1: rgba(70, 70, 76, .95);
+  --rs-wall-2: rgba(48, 48, 53, .92);
+  --rs-door: #5c95ff;
+  --rs-route: #3d7dff;
+  --rs-route-2: #7fabff;
+  --rs-route-glow: rgba(61, 125, 255, .38);
+  --rs-passed: #47506a;
+  background: var(--rs-bg-1);
+}
+html:root[data-theme='dark'] .rs-ground { box-shadow: 0 0 0 1px var(--rs-line); }
+html:root[data-theme='dark'] .rs-walker-dot { box-shadow: none; }
+html:root[data-theme='dark'] .rs-mark-head { box-shadow: none; }
+
+/* ---------- Карта этажей ---------- */
+html:root[data-theme='dark'] :is(.mp-locate, .mp-floors button.is-on, .mp-pill-actions button:first-child) { border-color: var(--action-bg); color: #fff; background: var(--action-bg); box-shadow: none; }
+html:root[data-theme='dark'] .mp-locate:hover { border-color: var(--action-hover); background: var(--action-hover); }
+html:root[data-theme='dark'] :is(.mp-floors, .mp-segment, .mp-zoom, .mp-chips button, .mp-action:not(.mp-locate), .floor-map-zoom-controls) { border-color: var(--line); box-shadow: none; }
+html:root[data-theme='dark'] .floor-map-art svg > :is(rect, path)[fill='#D9D9D9'] { fill: var(--map-bg); }
+html:root[data-theme='dark'] .floor-map-art svg > :is(rect, path)[fill='#878DA2'] { fill: #36363b; }
+
+/* ---------- Маршрут ---------- */
+html:root[data-theme='dark'] .rt-switch i { background: #3a3a3f; }
+html:root[data-theme='dark'] .rt-switch-on i { background: var(--action-bg); }
+html:root[data-theme='dark'] .rt-now button { background: var(--surface-soft); }
+html:root[data-theme='dark'] .rt-now .rt-pin { box-shadow: none; }
+html:root[data-theme='dark'] :is(.rt-floors, .rt-view) > button[aria-pressed='true'] { color: #fff; background: var(--action-bg); }
+html:root[data-theme='dark'] .rt-now-icon { box-shadow: none; }
+html:root[data-theme='dark'] :is(.walk-next, .walk-icon) { color: #fff; }
+
+/* ---------- Плашки состояний: приглушённые, без кислотных тонов ---------- */
+html:root[data-theme='dark'] .bell-now-lesson { color: #8ab2ff; background: rgba(92, 149, 255, .16); }
+html:root[data-theme='dark'] .bell-now-lunch { color: #e6c57a; background: rgba(230, 197, 122, .1); }
+html:root[data-theme='dark'] .bell-now-break { color: #8fd0a6; background: rgba(143, 208, 166, .1); }
+html:root[data-theme='dark'] :is(.rt-live-ok, .tn-reminder-list li.is-ok) > svg { color: #8fd0a6; }
+html:root[data-theme='dark'] :is(.rt-live-warn, .tn-reminder-list li.is-warn) > svg { color: #e6c57a; }
+html:root[data-theme='dark'] .rt-live-bad > svg { color: #f19a8e; }
+
+/* ---------- Панель ---------- */
+html:root[data-theme='dark'] .adm { --adm-accent: #5c95ff; --adm-accent-soft: rgba(92, 149, 255, .18); --adm-card: var(--surface); }

@@ -1,0 +1,274 @@
+/* 3D-корпус на первом экране. Пол — настоящий план («чертёж»), стены, двери
+   и колонны лестниц стоят в CSS 3D. Камерой, точкой на маршруте и его
+   прорисовкой управляет JS по сценарию пролёта (buildFlight), поэтому здесь
+   у них нет собственных анимаций.
+
+   Всё, что движется, анимируется только через transform и opacity (их
+   считает видеокарта). Никаких blur, backdrop-filter, mix-blend-mode и
+   анимации background-position или @property на больших деревьях: они
+   заставляли браузер заново считать стили и перерисовывать сцену на каждом
+   кадре. Когда сцена не видна (прокрутили главную, вкладка в фоне, идёт
+   смена темы), JS ставит .is-paused и все анимации замирают. */
+
+.home-hero-scene {
+  --scene-room: rgba(255, 255, 255, .06);
+  --scene-shaft: rgba(255, 255, 255, .03);
+  --scene-wall: rgba(220, 232, 255, .4);
+  --scene-corridor: rgba(255, 255, 255, .02);
+  --scene-label: rgba(235, 242, 255, .6);
+  --scene-icon: rgba(235, 242, 255, .7);
+  --wall-top: rgba(225, 236, 255, .75);
+  --wall-face: rgba(170, 200, 255, .16);
+  --wall-face-2: rgba(170, 200, 255, .02);
+  --route: #ffd66d;
+  --route-glow: rgba(255, 214, 109, .55);
+  --column: rgba(160, 200, 255, .3);
+  --shade: rgba(9, 29, 80, .94);
+  --shade-mid: rgba(9, 29, 80, .5);
+  isolation: isolate;
+}
+html[data-theme='dark'] .home-hero-scene {
+  --scene-room: rgba(255, 255, 255, .04);
+  --scene-shaft: rgba(255, 255, 255, .02);
+  --scene-wall: rgba(255, 255, 255, .2);
+  --scene-label: rgba(236, 235, 230, .5);
+  --scene-icon: rgba(150, 182, 255, .7);
+  --wall-top: rgba(190, 210, 255, .55);
+  --wall-face: rgba(123, 164, 255, .12);
+  --wall-face-2: rgba(123, 164, 255, .01);
+  --route: #7ba4ff;
+  --route-glow: rgba(91, 140, 255, .6);
+  --column: rgba(123, 164, 255, .26);
+  --shade: rgba(33, 33, 32, .96);
+  --shade-mid: rgba(33, 33, 32, .5);
+}
+
+.home-hero-scene .home-hero-inner { position: relative; z-index: 2; grid-template-columns: minmax(0, 1fr); min-height: 660px; align-content: center; }
+.home-hero-scene .home-hero-copy { max-width: 560px; }
+.home-hero-scene .home-hero-edge { position: relative; z-index: 2; }
+
+/* ---------- Каркас сцены ---------- */
+.hero-scene {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  perspective: 1600px;
+  perspective-origin: 68% 35%;
+  animation: hs-fade 1.2s ease both;
+}
+/* Сцена вне экрана или занята сменой темы: замираем, видеокарта отдыхает. */
+.hero-scene.is-paused, .hero-scene.is-paused *, .hero-scene.is-paused *::before, .hero-scene.is-paused *::after { animation-play-state: paused !important; }
+/* Прозрачность анимируем только здесь: на элементах с preserve-3d она
+   заставляет браузер «сплющить» сцену в плоскость. */
+@keyframes hs-fade { from { opacity: 0; } to { opacity: 1; } }
+.hero-scene::after {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  background: linear-gradient(90deg, var(--shade) 0%, var(--shade-mid) 36%, transparent 58%);
+  content: '';
+}
+.hs-parallax {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--py, 0) * -5deg)) rotateY(calc(var(--px, 0) * 7deg));
+  transition: transform .8s cubic-bezier(.2, .8, .2, 1);
+}
+.hs-camera {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.hs-floor { position: absolute; inset: 0; transform-style: preserve-3d; }
+.hs-floor-2 { transform: translateZ(var(--gap)); }
+.hs-floor-2 > * { opacity: var(--floor-alpha, 1); }
+
+/* ---------- Пол: план как чертёж ---------- */
+.hs-plate { position: absolute; inset: 0; }
+.hs-plate svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.hs-plate svg > :is(rect, path)[fill='#D9D9D9'] { fill: transparent; }
+.hs-plate svg > :is(rect, path)[fill='white'] { fill: var(--scene-corridor); }
+.hs-plate svg > :is(rect, path)[fill='#DFE6FF'] { fill: var(--scene-room); }
+.hs-plate svg > :is(rect, path)[fill='#878DA2'] { fill: var(--scene-shaft); }
+.hs-plate svg > :is(rect, path)[stroke='#ACAEB3'] { stroke: var(--scene-wall); stroke-width: 1; }
+.hs-plate svg > path[fill='#ACAEB3'] { fill: var(--scene-wall); }
+.hs-plate svg > path[fill='black'][opacity='0.2'] { fill: var(--scene-label); opacity: 1; }
+.hs-plate .plan-art-text { fill: var(--scene-label); font-family: inherit; letter-spacing: .04em; }
+.hs-plate svg :is(rect, path)[fill='#0000FF'], .hs-plate svg > path[fill^='url(#paint'] { fill: var(--scene-icon); }
+.hs-plate svg g path[stroke='#0000FF'] { stroke: var(--scene-icon); }
+.hs-plate svg > rect[height='2'] { fill: var(--route); opacity: .5; }
+.hs-floor-2 .hs-plate { opacity: calc(var(--floor-alpha, 1) * .85); }
+
+/* ---------- Стены и двери ---------- */
+.hs-wall, .hs-door {
+  position: absolute;
+  display: block;
+  transform-origin: 0 0;
+  backface-visibility: visible;
+}
+.hs-wall {
+  height: var(--wall-h);
+  border-bottom: 1px solid var(--wall-top);
+  background: linear-gradient(180deg, var(--wall-face), var(--wall-face-2));
+  transform: rotateZ(var(--a)) rotateX(90deg);
+  animation: hs-rise 1.1s cubic-bezier(.2, .8, .2, 1) both;
+  animation-delay: calc(.4s + var(--i) * 9ms);
+}
+.hs-floor-2 .hs-wall { animation-delay: calc(1s + var(--i) * 9ms); }
+@keyframes hs-rise { from { transform: rotateZ(var(--a)) rotateX(90deg) scaleY(0); } to { transform: rotateZ(var(--a)) rotateX(90deg) scaleY(1); } }
+.hs-door {
+  height: calc(var(--wall-h) * .78);
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--route) 70%, transparent), color-mix(in srgb, var(--route) 8%, transparent));
+  box-shadow: 0 0 10px var(--route-glow);
+  transform: rotateZ(var(--a)) rotateX(90deg) translateZ(.6px);
+  opacity: calc(var(--floor-alpha, 1) * .7);
+}
+
+/* ---------- Колонны лестниц и лифта ---------- */
+.hs-column { position: absolute; transform-style: preserve-3d; }
+.hs-column i {
+  position: absolute;
+  top: 0;
+  left: -14px;
+  width: 28px;
+  height: calc(var(--gap) + var(--wall-h));
+  transform-origin: 14px 0;
+  background: linear-gradient(180deg, var(--column), transparent 85%);
+  transform: rotateX(90deg);
+}
+.hs-column i + i { transform: rotateZ(90deg) rotateX(90deg); }
+.hs-column-lift i { left: -9px; width: 18px; transform-origin: 9px 0; background: repeating-linear-gradient(180deg, var(--column) 0 3px, transparent 3px 9px); }
+
+/* ---------- Маршрут ---------- */
+.hs-route { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transform: translateZ(1px); }
+.hs-route path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.hs-route-glow { stroke: var(--route-glow); stroke-width: 14; opacity: .45; }
+.hs-route-base { stroke: var(--route); stroke-width: 4; opacity: .18; }
+.hs-route-line { stroke: var(--route); stroke-width: 4.5; stroke-dasharray: 1; stroke-dashoffset: 1; }
+
+.hs-walker { position: absolute; top: 0; left: 0; opacity: 0; transition: opacity .3s; }
+.hs-walker i {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 3px var(--route), 0 0 22px 8px var(--route-glow);
+}
+.hs-walker i::after {
+  position: absolute;
+  inset: -3px;
+  border: 2px solid var(--route);
+  border-radius: 50%;
+  content: '';
+  animation: hs-ring 1.6s ease-out infinite;
+}
+
+/* Подъём между этажами: винтовой марш из плит, по которому поднимается
+   точка, и кабина лифта, которая едет по шахте. Видимость и прогресс
+   задаёт JS через --vis и --prog. */
+.hs-stairs { position: absolute; top: 0; left: 0; transform-style: preserve-3d; }
+.hs-stairs i {
+  position: absolute;
+  top: -3px;
+  left: -7px;
+  width: 14px;
+  height: 6px;
+  border: 1px solid var(--route);
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--route) 38%, transparent);
+  box-shadow: 0 0 7px var(--route-glow);
+  opacity: calc(clamp(0, (var(--prog, 0) - var(--p)) * 10 + .6, 1) * var(--vis, 0));
+}
+.hs-cabin { position: absolute; top: 0; left: 0; transform-style: preserve-3d; }
+.hs-cabin i { position: absolute; display: block; opacity: var(--vis, 0); }
+.hs-cabin-floor, .hs-cabin-roof { top: -10px; left: -10px; width: 20px; height: 20px; border: 1px solid var(--route); background: color-mix(in srgb, var(--route) 30%, transparent); box-shadow: 0 0 12px var(--route-glow); }
+.hs-cabin-roof { background: color-mix(in srgb, var(--route) 12%, transparent); transform: translateZ(22px); }
+.hs-cabin-side {
+  top: var(--y);
+  left: var(--x);
+  width: 20px;
+  height: 22px;
+  transform-origin: 0 0;
+  border: 1px solid color-mix(in srgb, var(--route) 60%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--route) 30%, transparent), color-mix(in srgb, var(--route) 6%, transparent));
+  transform: rotateZ(var(--a)) rotateX(90deg);
+}
+.hs-cabin-door { width: 10px; background: linear-gradient(180deg, color-mix(in srgb, var(--route) 55%, transparent), color-mix(in srgb, var(--route) 14%, transparent)); }
+.hs-cabin-door-l { transform: rotateZ(var(--a)) rotateX(90deg) translateX(calc(var(--door, 1) * -9px)); }
+.hs-cabin-door-r { transform: rotateZ(var(--a)) rotateX(90deg) translateX(calc(var(--door, 1) * 9px)); }
+
+/* Маяк над целью: вертикальный луч света и кольцо на полу второго этажа. */
+.hs-beacon { position: absolute; transform-style: preserve-3d; transform: translateZ(var(--gap)); }
+.hs-beacon i {
+  position: absolute;
+  top: 0;
+  left: -10px;
+  width: 20px;
+  height: 130px;
+  transform-origin: 10px 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--route) 70%, transparent), transparent);
+  transform: rotateX(90deg);
+  opacity: .25;
+}
+.hs-beacon i + i { transform: rotateZ(90deg) rotateX(90deg); }
+.hs-beacon b {
+  position: absolute;
+  top: -16px;
+  left: -16px;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--route);
+  border-radius: 50%;
+  animation: hs-ring 2s ease-out infinite;
+}
+@keyframes hs-ring { from { opacity: .9; transform: scale(.5); } to { opacity: 0; transform: scale(2.4); } }
+
+/* ---------- Подпись маршрута ---------- */
+.hero-scene-caption {
+  position: absolute;
+  z-index: 4;
+  right: max(24px, calc((100vw - var(--container)) / 2));
+  bottom: 90px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px 11px 13px;
+  border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: 14px;
+  color: #fff;
+  background: rgba(10, 24, 60, .45);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  transition: background .2s, border-color .2s;
+}
+.hero-scene-caption:hover { border-color: rgba(255, 255, 255, .45); background: rgba(10, 24, 60, .62); }
+.hero-scene-caption span:not(.hero-scene-caption-dot) { display: flex; flex-direction: column; gap: 2px; }
+.hero-scene-caption strong { font-size: 13.5px; font-weight: 700; }
+.hero-scene-caption small { color: rgba(235, 242, 255, .72); font-size: 11.5px; }
+.hero-scene-caption-dot { width: 10px; height: 10px; flex: 0 0 auto; border-radius: 50%; background: var(--route); box-shadow: 0 0 0 4px color-mix(in srgb, var(--route) 30%, transparent); }
+html[data-theme='dark'] .hero-scene-caption { border-color: var(--line); background: rgba(38, 38, 37, .6); }
+html[data-theme='dark'] .hero-scene-caption small { color: var(--muted); }
+
+/* ---------- Адаптив ---------- */
+@media (max-width: 860px) {
+  .home-hero-scene .home-hero-inner { min-height: 0; }
+  .hero-scene { opacity: .85; }
+  .hero-scene::after { background: linear-gradient(180deg, var(--shade-mid) 0%, var(--shade) 58%); }
+  .hs-door, .hero-scene-caption { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-scene, .hs-wall, .hs-door, .hs-beacon b, .hs-walker i::after { animation: none; }
+  .hs-parallax { transition: none; }
+}

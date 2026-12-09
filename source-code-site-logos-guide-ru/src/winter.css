@@ -1,0 +1,158 @@
+/* Each still has its own enamel and metal finish, lit in the Blender scene. */
+:root {
+  --winter-base: #edf4fa;
+  --winter-light: #d3e6ee;
+  --winter-ink: #203851;
+  --winter-line: #b6cedb;
+}
+[data-edition="dark"] {
+  --winter-base: #202127;
+  --winter-light: #39374e;
+  --winter-ink: #eeeef9;
+  --winter-line: #555362;
+}
+[data-edition="pickme"] {
+  --winter-base: #fff1f6;
+  --winter-light: #f7d8e4;
+  --winter-ink: #672642;
+  --winter-line: #e8bacb;
+}
+[data-edition="v2"] {
+  --winter-base: #101520;
+  --winter-light: #223553;
+  --winter-ink: #e7eefb;
+  --winter-line: #354760;
+}
+.winter-display {
+  background: radial-gradient(ellipse at 70% 120%, var(--winter-light), transparent 68%), var(--winter-base);
+  border-top: 1px solid var(--winter-line);
+  overflow: hidden;
+}
+.winter-display-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.winter-display-inner .winter-greeting {
+  margin: 0;
+  color: var(--winter-ink);
+  font-size: clamp(24px, 3.2vw, 52px);
+  font-weight: 580;
+  letter-spacing: -.055em;
+  line-height: 1.08;
+}
+.winter-display-inner img {
+  flex: none;
+  width: min(57%, 580px);
+  height: auto;
+  display: block;
+}
+[data-edition="pickme"] .winter-display .winter-greeting {
+  font-family: 'Caveat Variable', cursive;
+  letter-spacing: -.025em;
+}
+.winter-brand { position: relative; flex: none; }
+.winter-mark { position: absolute; top: -4px; right: -9px; color: var(--winter-ink); pointer-events: none; }
+.hd.site-header[data-winter] .header-inner { box-shadow: inset 0 -1px color-mix(in srgb, var(--winter-line) 75%, transparent); }
+html[data-edition="dark"] .hd.site-header[data-winter] {
+  background: color-mix(in srgb, #24242e 84%, transparent);
+  backdrop-filter: blur(20px) saturate(135%);
+}
+@media (max-width: 640px) {
+  .winter-display-inner { flex-direction: column; align-items: stretch; gap: 0; padding-block-start: 14px; }
+  .winter-display-inner .winter-greeting { text-align: center; }
+  .winter-display-inner img { width: min(100%, 410px); align-self: center; }
+}
+@media print {
+  .winter-display, .winter-mark { display: none; }
+}
+
+/* The snow and branches sit behind the interactive content inside each hero. */
+:root { --winter-flame: #aa631d; --winter-haze: #8ebeb83b; --winter-frost: #508ba0; }
+[data-edition="dark"] { --winter-flame: #f9cd87; --winter-haze: #7075bd47; --winter-frost: #b6c7f5; }
+[data-edition="v2"] { --winter-flame: #e8c690; --winter-haze: #455faf45; --winter-frost: #c3d6ef; }
+[data-edition="pickme"] { --winter-flame: #93465c; --winter-haze: #eeafb959; --winter-frost: #b2758f; }
+
+.winter-canopy {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden;
+  background: radial-gradient(ellipse at 86% 9%, var(--winter-haze), transparent 49%);
+}
+/* Only the tips overlap the labels; pointer events pass through to the controls. */
+.hd.site-header[data-winter] {
+  --fir-depth: 8vw;
+  --fir-overlap: clamp(34px, calc(26px + 1.6vw), 56px);
+  margin-bottom: calc(var(--fir-depth) - var(--fir-overlap));
+}
+.hd.site-header[data-winter] .header-inner > * { position: relative; z-index: 1; }
+.winter-header-fir {
+  display: block; position: absolute; z-index: 1; inset: calc(100% - var(--fir-overlap)) 0 auto;
+  pointer-events: none;
+}
+.winter-header-fir img { display: block; width: 100%; height: auto; }
+@media (max-width: 700px) {
+  .hd.site-header[data-winter] { --fir-depth: 20vw; }
+}
+.hd.site-header.scrolled .winter-header-fir { opacity: 0; }
+@media print { .winter-header-fir { display: none; } }
+/* Two repeating snow fields. One full tile of travel makes each loop seamless. */
+.winter-snow { position: absolute; inset: 0; overflow: hidden; }
+.winter-snow::before, .winter-snow::after {
+  content: ''; position: absolute; inset: -210px -44px 0;
+  background-color: var(--winter-frost);
+  mask: url('/art/winter/snow-crystals.svg') 0 0 / 219px 193px repeat;
+  opacity: .43;
+}
+.winter-snow::after {
+  mask-size: 307px 207px; mask-position: 79px -46px;
+  opacity: .77;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-perf="lite"]) .winter-snow::before { animation: winter-fall-far 11s linear infinite; }
+  :root:not([data-perf="lite"]) .winter-snow::after { animation: winter-fall-near 5.2s linear infinite; }
+}
+@keyframes winter-fall-far {
+  50% { transform: translate3d(-9px, 96.5px, 0); }
+  to { transform: translate3d(0, 193px, 0); }
+}
+@keyframes winter-fall-near {
+  50% { transform: translate3d(15px, 103.5px, 0); }
+  to { transform: translate3d(0, 207px, 0); }
+}
+.winter-canopy .winter-tree {
+  position: absolute; bottom: 1.7%; right: clamp(8px, 2vw, 42px);
+  height: clamp(170px, 38vh, 360px); width: auto;
+  filter: drop-shadow(0 6px 12px #142d3e40);
+}
+.winter-display .winter-banks {
+  height: clamp(52px, 6vw, 108px);
+  margin-top: clamp(-24px, -1.3vw, -8px);
+  position: relative; pointer-events: none;
+  background: url('/art/winter/snowbanks.webp') center bottom / 100% 100% no-repeat;
+}
+:is([data-edition="dark"], [data-edition="v2"]) .winter-banks {
+  filter: sepia(.35) hue-rotate(166deg) saturate(1.4) brightness(.74);
+}
+.winter-display + .site-footer { border-top-width: 0; }
+.winter-salute {
+  display: inline-flex; align-items: center; gap: .65em; color: var(--winter-flame);
+  font: 650 clamp(13px, 1vw, 16px)/1.3 'Onest Variable', sans-serif;
+  letter-spacing: .035em;
+}
+.winter-salute::after { content: ''; width: 3em; height: 1px; background: currentColor; opacity: .55; }
+.instrument-sticky > .winter-canopy {
+  opacity: var(--intro-alpha, 1); bottom: auto; height: 100svh;
+}
+.instrument-intro .winter-salute { justify-content: center; }
+.instrument-intro .winter-salute::after { display: none; }
+.hd.site-header[data-winter] .winter-mark { color: var(--winter-flame); }
+@media (max-width: 860px) {
+  .home-hero-scene:has(.winter-canopy) .home-hero-inner { padding-bottom: 140px; }
+  .winter-canopy .winter-tree { height: 150px; bottom: 0; right: 4px; }
+  .winter-display .winter-banks { height: 48px; margin-top: -6px; background-size: max(540px, 100%) 100%; }
+  .instrument-sticky .winter-tree { height: clamp(105px, 17svh, 155px); right: -7px; }
+}
+@media (prefers-reduced-motion: reduce), (max-height: 590px) and (max-width: 760px) {
+  .instrument-sticky > .winter-canopy { height: min(560px, 82svh); }
+}
+@media print { .winter-canopy { display: none; } }

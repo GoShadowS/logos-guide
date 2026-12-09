@@ -1,0 +1,37 @@
+/* Насыщенная тёмная тема.
+   Файл подключается последним, поэтому его тёмные переменные и поверхности
+   intentionally перекрывают более бледные значения из refinement.css. */
+
+/* ---------- Насыщенная тёмная тема ---------- */
+html[data-theme='dark'] {
+  --bg: #040b1d;
+  --surface: #0a1c3f;
+  --surface-soft: #122a5c;
+  --ink: #f2f7ff;
+  --muted: #b3c8ee;
+  --line: #2c4d85;
+  --blue: #7db1ff;
+  --blue-bright: #7db1ff;
+  --blue-deep: #f2f7ff;
+  --blue-soft: #16305e;
+  --glass: rgba(7, 22, 52, .94);
+  --glass-border: rgba(125, 177, 255, .28);
+  --map-bg: #061530;
+  --map-room: #16356a;
+  --map-wall: #7ea6d8;
+  --map-label: #f0f6ff;
+  --map-door: #8fc2ff;
+}
+html[data-theme='dark'] body {
+  background:
+    radial-gradient(ellipse at 50% -20%, #17479e 0, #0a2560 38%, #040b1d 78%);
+  background-color: #040b1d;
+}
+html[data-theme='dark'] .home-hero { background: #082257; }
+html[data-theme='dark'] .services-help-band { background: #071a3d; }
+html[data-theme='dark'] .site-footer,
+html[data-theme='dark'] .footer-top { background: #050f27; }
+html[data-theme='dark'] .map-panel-heading,
+html[data-theme='dark'] .map-panel-foot { background: #0b2c63; }
+html[data-theme='dark'] .floor-tab-active,
+html[data-theme='dark'] .map-filter-active { background: #17479e; }

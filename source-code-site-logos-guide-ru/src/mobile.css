@@ -1,0 +1,174 @@
+/* Финальный адаптивный слой: iPhone, узкие экраны и доступ к языку через меню.
+   Подключается после основных стилей, чтобы не спорить с их media queries. */
+
+/* --- База iOS: без авто-зума текста в ландшафте, без серой вспышки при тапе,
+       и страховка от горизонтального скролла страницы из-за декора --- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+* { -webkit-tap-highlight-color: transparent; }
+html, body { overflow-x: clip; }
+
+@media (max-width: 680px) {
+  /* Тап-цели не меньше ~40px (Apple HIG — 44, но хотя бы не 33 у крестиков) */
+  .icon-button { width: 40px; height: 40px; }
+  input, select, textarea { font-size: 16px !important; } /* иначе Safari зумит поле при фокусе */
+
+  /* Модалки: отступы с учётом чёлки и home-indicator (работает вместе с
+     viewport-fit=cover в index.html), высота — через dvh, а не 100vh:
+     на iOS 100vh включает зону под адресной строкой и диалог уезжал вниз */
+  .search-backdrop { padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+  .search-results { max-height: min(54dvh, 440px); }
+
+  /* Карта: svh уже стоит, dvh добавляем следом как более точный для Safari */
+  .floor-map-viewport { max-height: min(70dvh, 620px); }
+
+  /* Подвал: ссылки — с вертикальным паддингом, чтобы попадать пальцем */
+  .footer-links-group > a, .footer-about-link { display: inline-block; padding-block: 5px; }
+}
+
+
+/* Язык интерфейса перенесён из шапки в бургер-меню */
+
+/* Бургер доступен и на широком экране: язык больше не занимает место в шапке. */
+.mobile-map-link { display: none; }
+.menu-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 79;
+  width: 100%;
+  background: rgba(7, 20, 42, .42);
+  cursor: default;
+  touch-action: none;
+}
+@media (min-width: 1221px) {
+  .mobile-menu-toggle { display: grid; width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); }
+  .mobile-menu-toggle.is-open { border-color: var(--blue); color: var(--blue); }
+}
+@media (min-width: 1221px) and (max-width: 1450px) {
+  .header-inner { gap: 12px; }
+  .desktop-nav { gap: 14px; }
+}
+@media (min-width: 1221px) and (max-width: 1350px) {
+  .header-cta { display: none; } /* Ссылка на карту уже есть в навигации. */
+}
+
+@media (max-width: 680px) {
+  html { scroll-padding-top: calc(82px + env(safe-area-inset-top)); }
+  .site-header {
+    height: auto;
+    min-height: 72px;
+    padding-top: env(safe-area-inset-top);
+    border-bottom: 2px solid var(--blue);
+    background: var(--surface) !important;
+    box-shadow: 0 5px 18px rgba(20, 49, 91, .12);
+  }
+  .header-inner { width: calc(100% - 28px); height: 72px; min-height: 72px; gap: 8px; }
+  .brand { min-width: 0; gap: 8px; }
+  .brand-mark { width: 42px; height: 42px; flex: 0 0 42px; border-radius: 12px; }
+  .brand-copy strong { font-size: 18px; font-weight: 800; letter-spacing: .025em; }
+  .brand-copy small { display: block; font-size: 9px !important; line-height: 1.25; }
+  .header-actions { gap: 5px; }
+  .header-theme { display: none; }
+  .mobile-map-link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 0 11px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--action-bg);
+    background: var(--blue-soft);
+    font-size: 14px !important;
+    font-weight: 750;
+    white-space: nowrap;
+  }
+  .mobile-map-link-active { border-color: var(--action-bg); }
+  html[data-theme='dark'] .mobile-map-link { color: #e8f1ff; background: #1c406f; border-color: #4f75ac; }
+  html[data-theme='dark'] .mobile-map-link-active { color: #fff; background: var(--action-bg); border-color: #91b9f2; }
+  .search-trigger, .mobile-menu-toggle {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    flex: 0 0 44px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border-radius: 12px;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .search-trigger { border: 1px solid var(--line); color: var(--ink); background: var(--surface-soft); }
+  .search-trigger kbd { display: none; }
+  .mobile-menu-toggle, html[data-theme='dark'] .mobile-menu-toggle {
+    border: 1px solid var(--action-bg);
+    color: #fff;
+    background: var(--action-bg);
+  }
+
+  /* На телефоне карта — окно для движения по плану, а не уменьшенная миниатюра. */
+  .map-workspace, .map-plan-panel, .floor-map-wrap { min-width: 0; }
+  .map-page-section .floor-map-viewport:not(.floor-map-compact):not(.floor-map-3d) {
+    height: clamp(350px, 62svh, 540px);
+    height: clamp(350px, 62dvh, 540px);
+    max-height: none;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .map-page-section .floor-map-viewport:not(.floor-map-compact):not(.floor-map-3d):not(.floor-map-zoomed) {
+    height: auto; /* Кнопка «Весь план» показывает его целиком. */
+  }
+  .map-page-section .floor-map-viewport.floor-map-3d { height: clamp(280px, 45svh, 420px); max-height: none; }
+  .map-page-section .floor-map-3d .floor-map-stage { min-width: 0; }
+  .floor-map-zoom-controls { right: 8px; bottom: 8px; }
+  .floor-map-hint { bottom: 8px; left: 8px; max-width: calc(100% - 76px); font-size: 12px !important; }
+  .map-panel-heading { gap: 8px; }
+  .map-panel-heading > span:first-child { min-width: 0; }
+  .map-panel-heading small { white-space: normal; }
+  .map-zoom-button { min-height: 44px; }
+  .map-navigation-actions { min-width: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px; }
+  .map-gps-button, .map-manual-button { min-width: 0; min-height: 44px; gap: 4px; padding-inline: 4px; font-size: 12px !important; }
+  .map-gps-button svg, .map-manual-button svg { flex: 0 0 auto; }
+  .map-settings-button { width: 44px; min-height: 44px; }
+  .map-filter, .directory-chip { min-height: 44px; }
+  .map-category-filters { gap: 6px; }
+  .map-panel-foot { line-height: 1.45; }
+
+  /* Маршрут по умолчанию в 2D: на узком экране план не сжимается в превью. */
+  .route-room-option { min-height: 44px; }
+  .quiz-option { min-height: 60px; }
+}
+
+@media (max-width: 365px) {
+  .mobile-map-link { width: 44px; padding: 0; }
+  .mobile-map-link span { display: none; }
+  .brand { gap: 6px; }
+  .brand-copy strong { font-size: 17px; }
+  .brand-copy small { display: block; font-size: 9px !important; }
+  .map-navigation-actions { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px; }
+  .map-gps-button, .map-manual-button { font-size: 11px !important; }
+}
+@media (max-width: 1000px) and (max-height: 500px) and (orientation: landscape) {
+  .map-page-section .floor-map-viewport:not(.floor-map-compact) { height: min(76dvh, 420px); max-height: none; overflow: auto; }
+}
+
+/* iPhone в альбомной ориентации шире 680px, но это всё ещё телефон. */
+@media (max-width: 1000px) and (max-height: 500px) and (orientation: landscape) {
+  .site-header { height: auto; min-height: 62px; padding-top: env(safe-area-inset-top); border-bottom: 2px solid var(--blue); background: var(--surface) !important; }
+  .header-inner { width: calc(100% - 28px); height: 62px; min-height: 62px; }
+  .brand-mark { width: 40px; height: 40px; }
+  .brand-copy strong { font-size: 17px; }
+  .header-theme { display: none; }
+  .mobile-map-link {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 44px; padding: 0 12px; border: 1px solid var(--line);
+    border-radius: 11px; color: var(--action-bg); background: var(--blue-soft);
+    font-size: 14px !important; font-weight: 750;
+  }
+  .mobile-map-link-active { border-color: var(--action-bg); }
+  html[data-theme='dark'] .mobile-map-link { color: #fff; background: #1c406f; border-color: #4f75ac; }
+  .search-trigger, .mobile-menu-toggle { width: 44px; height: 44px; min-height: 44px; display: grid; place-items: center; border-radius: 11px; }
+  .search-trigger { border: 1px solid var(--line); color: var(--ink); background: var(--surface-soft); }
+  .mobile-menu-toggle, html[data-theme='dark'] .mobile-menu-toggle { color: #fff; background: var(--action-bg); border: 1px solid var(--action-bg); }
+}

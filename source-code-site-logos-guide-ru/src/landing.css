@@ -1,0 +1,195 @@
+/* =========================================================================
+   Главная страница: ровная сетка и единые отступы для всех тем.
+   Подключается последним (после dark.css и pickme.css), поэтому здесь —
+   окончательный вид главной. Без бликов, бегущих рамок и счётчиков:
+   первый экран — заголовок, поиск и две кнопки.
+   ========================================================================= */
+
+:root {
+  --ld-section: clamp(56px, 7vw, 96px);
+  --ld-radius: 20px;
+  --ld-accent: var(--blue);
+  --ld-hero-ink: #fff;
+  --ld-hero-muted: rgba(228, 236, 255, .78);
+}
+html:root[data-theme='dark'] { --ld-hero-ink: var(--ink); --ld-hero-muted: var(--muted); }
+html:root[data-theme='pickme'] { --ld-hero-ink: #5a1a3f; --ld-hero-muted: #7a3c5f; }
+
+/* ---------- Первый экран ---------- */
+.home-hero.home-hero-scene { position: relative; overflow: hidden; isolation: isolate; }
+.home-hero-scene .home-hero-inner { min-height: min(680px, calc(100svh - 64px)); align-content: center; padding-block: clamp(48px, 7vw, 88px); }
+.home-hero-copy { display: flex; flex-direction: column; align-items: flex-start; }
+.home-hero-copy > * { max-width: 100%; }
+.home-hero h1 { margin-top: 18px; }
+
+.home-hero-scene .home-hero-inner { z-index: 2; }
+.home-kicker { color: var(--ld-hero-muted); font-size: 14px; font-weight: 600; }
+.home-search-group { width: 100%; }
+
+/* Подпись к 3D-маршруту: в правом нижнем углу, на одной линии со сводкой. */
+.home-hero .hero-scene-caption { bottom: clamp(48px, 7vw, 88px); z-index: 3; }
+
+/* ---------- Общий ритм секций ---------- */
+.landing { padding-bottom: var(--ld-section); }
+.landing > section { padding-block: var(--ld-section) 0; }
+.landing > section.section-pad { padding-bottom: 0; }
+.landing :is(.section-top, .landing-head) { margin-bottom: 28px; }
+.landing .section-top { align-items: end; }
+.landing :is(.section-top h2, .landing-head h2, .guide-board-intro h2) {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 780;
+  line-height: 1.12;
+  letter-spacing: -.025em;
+}
+.landing-head { display: grid; gap: 10px; max-width: 640px; }
+.landing-head p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.55; }
+
+/* ---------- Три карточки с картинками ---------- */
+.home-cards-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.home-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  color: var(--ink);
+  background: var(--surface);
+  text-decoration: none;
+  transition: border-color .2s ease, transform .2s ease;
+}
+.home-card:hover { border-color: color-mix(in srgb, var(--ld-accent) 45%, var(--line)); color: var(--ink); }
+.home-card:focus-visible { outline: 3px solid var(--ld-accent); outline-offset: 3px; }
+.home-card-media { display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 18px; background: #0a3fe0; }
+.home-card-media img { width: 100%; height: 100%; display: block; object-fit: cover; transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+.home-card:hover .home-card-media img { transform: scale(1.05); }
+.home-card-body { display: flex; flex: 1; flex-direction: column; gap: 6px; padding: 18px 12px 12px; }
+.home-card-body strong { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 19px; font-weight: 750; line-height: 1.25; letter-spacing: -.01em; }
+.home-card-body strong svg { flex: none; color: var(--muted); transition: color .2s ease, transform .2s ease; }
+.home-card:hover .home-card-body strong svg { color: var(--ld-accent); transform: translate(2px, -2px); }
+.home-card-text { color: var(--muted); font-size: 14.5px; line-height: 1.55; }
+html:root[data-theme='pickme'] .home-card { border-radius: 30px; }
+html:root[data-theme='pickme'] .home-card-media { border-radius: 22px; }
+
+/* ---------- Указатель «Что есть в путеводителе» ---------- */
+.landing .guide-board { align-items: center; }
+.landing .guide-board-intro { position: static; }
+.landing .guide-board-art { display: block; width: 100%; max-width: 400px; height: auto; margin-top: 28px; }
+.landing .guide-board-sign { border-radius: var(--ld-radius); }
+html:root[data-theme='pickme'] .landing .guide-board-sign { border-radius: 28px; }
+
+/* ---------- «Мой день»: карточки одной высоты, ссылки внизу ---------- */
+.landing .home-day-grid { align-items: stretch; gap: 18px; }
+.landing .day-card { height: 100%; padding: 22px; border-radius: var(--ld-radius); }
+.landing .day-card > .day-link { margin-top: auto; padding-top: 6px; }
+.landing .day-card h3 { margin: 0; }
+html:root[data-theme='pickme'] .landing .day-card { border-radius: 26px; }
+
+/* ---------- «Часто ищут» ---------- */
+.landing .quick-place-grid { gap: 18px; }
+.landing .quick-place-card { border-radius: var(--ld-radius); }
+html:root[data-theme='pickme'] .landing .quick-place-card { border-radius: 26px; }
+
+/* ---------- Планшет и телефон ---------- */
+@media (max-width: 860px) {
+  .home-hero-scene .home-hero-inner { min-height: 0; padding-block: 40px 36px; }
+  .landing .guide-board { grid-template-columns: minmax(0, 1fr); }
+  .landing .guide-board-art { max-width: 280px; margin: 20px auto 0; }
+}
+@media (max-width: 680px) {
+  :root { --ld-section: 52px; }
+  .landing :is(.section-top, .landing-head) { margin-bottom: 20px; }
+  .landing-head p { font-size: 15px; }
+  .home-kicker { font-size: 13px; }
+  /* На телефоне карточки идут столбиком: картинка слева, текст справа. */
+  .home-cards-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .home-card { flex-direction: row; align-items: center; gap: 14px; padding: 8px; border-radius: 22px; }
+  .home-card-media { flex: none; width: 104px; aspect-ratio: 1; border-radius: 15px; }
+  .home-card-body { padding: 4px 8px 4px 0; gap: 4px; }
+  .home-card-body strong { font-size: 16.5px; }
+  .home-card-text { font-size: 13.5px; line-height: 1.45; }
+  .landing .day-card { padding: 18px; }
+  .landing :is(.home-day-grid, .quick-place-grid) { gap: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-card, .home-card-media img, .home-card-body strong svg { transition: none; }
+  .home-card:hover .home-card-media img, .home-card:hover .home-card-body strong svg { transform: none; }
+}
+
+/* ---------- Светлая тема: первый экран без синей подложки ----------
+   Первый экран стоит на том же фоне, что и вся главная: тёмный текст, синяя
+   главная кнопка, 3D-корпус нарисован тонкими линиями, маршрут — синим.
+   Пробные сцены (/?hero=…) приносят свой тёмный фон, их это не касается. */
+html:root:not([data-theme='dark']):not([data-theme='pickme']) .home-hero:not(:has(.hero-cine)) {
+  --ld-hero-ink: var(--ink);
+  --ld-hero-muted: var(--muted);
+  --scene-room: rgba(36, 92, 229, .05);
+  --scene-shaft: rgba(19, 33, 58, .04);
+  --scene-wall: rgba(19, 33, 58, .2);
+  --scene-corridor: transparent;
+  --scene-label: rgba(19, 33, 58, .42);
+  --scene-icon: rgba(36, 92, 229, .55);
+  --wall-top: rgba(19, 33, 58, .3);
+  --wall-face: rgba(36, 92, 229, .09);
+  --wall-face-2: rgba(36, 92, 229, .01);
+  --route: #245ce5;
+  --route-glow: rgba(36, 92, 229, .3);
+  --column: rgba(36, 92, 229, .14);
+  --shade: rgba(244, 247, 252, .97);
+  --shade-mid: rgba(244, 247, 252, .6);
+  color: var(--ink);
+  background: var(--bg);
+
+  &::before { display: none; }
+  & h1, & h1 :is(em, span) { color: var(--ink); }
+  & .home-hero-copy > p { color: var(--muted); }
+  & .home-search-label { color: var(--ink); }
+  & .home-search { border: 1px solid var(--line); box-shadow: none; }
+  & .home-search:focus-within { border-color: var(--blue); }
+  & .home-map-cta { border-color: transparent; color: #fff; background: var(--blue); }
+  & .home-map-cta:hover { color: #fff; background: var(--blue-bright); }
+  & .home-plain-link { border-color: var(--line); color: var(--ink); background: var(--surface); }
+  & .home-plain-link:hover { border-color: var(--blue); color: var(--ink); background: var(--surface-soft); }
+  & .home-plain-link svg { color: var(--blue); }
+  & .hero-scene-caption { padding: 8px 12px; border-radius: 12px; background: color-mix(in srgb, var(--bg) 84%, transparent); }
+  & .hero-scene-caption small { color: var(--muted); }
+  & .hero-scene-caption strong { color: var(--ink); }
+  & :focus-visible { outline-color: var(--blue); }
+}
+
+/* ---------- Мягкие переходы между блоками ----------
+   Первый экран не обрывается линией: его нижний край размывается и
+   растворяется в фоне страницы. Блоки ниже проявляются из лёгкого размытия,
+   когда въезжают в экран, поэтому граница между соседними блоками не видна. */
+.home-hero.home-hero-scene { border-bottom: 0 !important; }
+html:root .home-hero.home-hero-scene::after {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  display: block !important;
+  height: clamp(96px, 15vw, 190px);
+  background: linear-gradient(180deg, transparent, var(--bg) 92%);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 75%);
+  mask-image: linear-gradient(180deg, transparent, #000 75%);
+  filter: none;
+  opacity: 1;
+  animation: none;
+  content: '';
+  pointer-events: none;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-perf='lite']) .landing > section {
+      animation: ld-emerge linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+@keyframes ld-emerge { from { opacity: 0; filter: blur(14px); } to { opacity: 1; filter: blur(0); } }
+:root[data-perf='lite'] .home-hero.home-hero-scene::after { -webkit-backdrop-filter: none; backdrop-filter: none; }

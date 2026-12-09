@@ -1,0 +1,99 @@
+/* Финальная полировка: читаемые размеры, спокойная типографика, мобильное меню,
+   маршрут с направляющими стрелками, масштаб двумя пальцами, новые игры.
+   Подключается последним в main.jsx. */
+
+/* --- Типографика: без декоративного курсива и «кричащих» капслоков --- */
+.page-heading h1 em, .home-hero h1 em, .section-top h2 em, .floor-preview-copy h2 em,
+.play-teaser-copy h2 em, .floor-preview-copy h2 em, .directory-empty h2 {
+  font-family: inherit; font-style: normal; font-weight: 700; color: var(--blue);
+}
+.eyebrow, .section-label, .home-eyebrow, .map-tool-label, .directory-results-head, .quick-place-num, .room-detail-number, .room-number-line, .floor-switch-copy small, .brand-copy small, .map-under-note > span, .search-foot, .directory-floor-filters > span {
+  font-family: inherit; text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; color: #5d6d86;
+}
+.home-eyebrow i { box-shadow: none; }
+.home-hero::before, .floor-switch-lines { display: none !important; }
+.nav-link { font-size: 15px; font-weight: 600; }
+.search-trigger span, .header-cta { font-size: 14px; }
+.brand-copy strong { font-size: 16px; }
+.brand-copy small { font-size: 11px; }
+.button { min-height: 48px; font-size: 15px; font-weight: 650; }
+.text-link, .text-link > span { font-size: 14px; }
+.page-heading-main > p, .section-top p, .play-teaser-copy > p, .floor-preview-copy p { font-size: 16px !important; line-height: 1.7; }
+.page-heading h1 { font-size: clamp(40px, 5vw, 60px); }
+.room-detail-panel h2 { font-size: 26px; }
+.room-detail-panel > p, .room-detail-info > span, .map-under-note > p { font-size: 15px !important; }
+.room-detail-info > span { font-size: 14px; }
+.floor-tab strong { font-size: 16px; }
+.floor-tab small, .map-directory-link, .map-under-note > a, .map-under-note > span { font-size: 14px; }
+.map-panel-heading strong { font-size: 17px; }
+.map-panel-heading small, .map-panel-foot { font-size: 13px; }
+.map-gps-button, .map-manual-button, .map-settings-button, .map-filter, .map-gps-status, .map-manual-hint, .map-point-feedback { font-size: 14px; }
+.map-filter { min-height: 36px; }
+.map-tools .map-gps-status, .map-tools .map-manual-hint { line-height: 1.5; }
+.directory-chip { min-height: 36px; font-size: 14px; }
+.directory-card-copy strong { font-size: 16px; }
+.directory-card-copy small, .directory-card-copy > span { font-size: 13px; }
+.directory-search-bar input { font-size: 16px; }
+.directory-help p, .directory-empty p { font-size: 15px !important; }
+.quick-place-copy strong { font-size: 19px; }
+.quick-place-copy small { font-size: 14px; }
+.floor-switch-copy strong { font-size: 18px; }
+.floor-preview-copy p { max-width: 460px; }
+.game-mode-tab strong { font-size: 16px; }
+.game-mode-tab em { font-size: 13px; line-height: 1.5; }
+.game-mode-tab small { font-size: 12px; letter-spacing: 0; }
+.quiz-question h3, .find-target-card strong { font-size: 24px; }
+.quiz-option span:nth-child(2) { font-size: 16px; }
+.find-feedback-line, .quiz-feedback span { font-size: 15px; }
+.footer-links-group a, .footer-note p, .footer-brand-block p { font-size: 15px !important; }
+.footer-label, .footer-bottom span, .footer-bottom a { font-size: 12px !important; letter-spacing: 0; }
+
+/* --- Мобильное меню: плотная белая панель, крупные пункты, без «стекла» --- */
+@media (max-width: 680px) {
+  .mobile-menu-toggle { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* --- Карта: жесты и кнопки масштаба --- */
+.floor-map-viewport { touch-action: pan-x pan-y; }
+.floor-map-wrap { position: relative; }
+.floor-map-zoom-controls { position: absolute; right: 12px; bottom: 12px; z-index: 6; display: flex; flex-direction: column; }
+.floor-map-zoom-controls button { display: grid; place-items: center; border: 1px solid #d3dcea; border-radius: 12px; color: var(--ink); cursor: pointer; }
+.floor-map-zoom-controls button:active { background: #eef3ff; }
+.floor-map-zoom-controls button:disabled { opacity: .45; }
+html[data-theme='dark'] .floor-map-zoom-controls button { background: #14294a; color: #e6efff; border-color: rgba(171,198,238,.2); }
+.floor-map-hint { position: absolute; left: 12px; bottom: 12px; z-index: 6; padding: 6px 10px; color: #fff; background: rgba(10,28,55,.78); font-size: 13px; pointer-events: none; }
+
+/* --- Маршрут: двойная линия с направляющими стрелками и бегущей полоской --- */
+.plan-route { pointer-events: none; }
+.plan-route .plan-route-halo { fill: none; stroke-linecap: round; stroke-linejoin: round; filter: none; stroke-dasharray: none; }
+.plan-route .plan-route-line { fill: none; stroke-linecap: round; stroke-linejoin: round; filter: none; }
+.plan-route .plan-route-flow { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.plan-route marker path { stroke: #1667e6; stroke-width: 1.2; }
+.plan-route circle { stroke: #fff; stroke-width: 3; }
+.plan-route .plan-route-pulse { fill: none; stroke-width: 2; animation: route-pulse 1.6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+/* Пройденная часть линии остаётся как след: бледная и без анимации. */
+.plan-route .plan-route-passed { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: none; animation: none; }
+/* Точка, которая едет по маршруту вместе с шагами подсказки. */
+.plan-route .plan-route-guide-core { stroke: #fff; stroke-width: 3; animation: none; }
+.plan-route .plan-route-guide-center { fill: #fff; }
+.plan-route .plan-route-guide-pulse { fill: none; stroke-width: 2.5; animation: route-pulse 1.8s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes route-march { to { stroke-dashoffset: -14; } }
+@keyframes route-pulse { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(2.6); } }
+@media (prefers-reduced-motion: reduce) { .plan-route .plan-route-flow, .plan-route .plan-route-pulse, .plan-route .plan-route-guide-pulse { animation: none; } }
+/* Пройденный шаг остаётся в списке, но гаснет — видно, откуда пришли. */
+
+/* --- Игры: три режима и карточки без номеров --- */
+.game-mode-tabs { grid-template-columns: 1fr; }
+@media (min-width: 681px) and (max-width: 1100px) { .game-mode-tabs { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+.timer-bar { height: 8px; border-radius: 6px; background: #e3eaf6; }
+.timer-bar > span { display: block; height: 100%; background: #1667e6; transition: width .9s linear; }
+.timer-bar.timer-low > span { background: #e5484d; }
+.speed-stats { display: flex; gap: 10px; margin: 14px 0; }
+.speed-stats > div { flex: 1; padding: 12px 14px; border-radius: 12px; background: #f1f5fc; }
+.speed-stats small { display: block; color: #5d6d86; font-size: 13px; font-weight: 600; }
+.speed-stats strong { font-size: 26px; }
+.speed-target { margin: 6px 0 4px; font-size: 22px; font-weight: 700; color: var(--blue-deep); }
+.speed-start-wrap { display: grid; place-items: center; gap: 12px; padding: 30px 10px; text-align: center; }
+.speed-start-wrap p { margin: 0; max-width: 420px; color: #5d6d86; font-size: 16px; }
+.quiz-option { min-height: 58px; font-size: 16px; }
+@media (hover: hover) { .floor-map-hint { display: none; } }

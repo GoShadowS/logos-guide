@@ -1,0 +1,56 @@
+{
+  "voice": "ru_RU-dmitri-medium",
+  "duration": 42.581,
+  "lines": [
+    {
+      "id": "hook",
+      "start": 0.7,
+      "end": 3.533
+    },
+    {
+      "id": "brand",
+      "start": 3.983,
+      "end": 6.967
+    },
+    {
+      "id": "search",
+      "start": 7.417,
+      "end": 10.876
+    },
+    {
+      "id": "map",
+      "start": 11.326,
+      "end": 13.567
+    },
+    {
+      "id": "route",
+      "start": 14.017,
+      "end": 16.571
+    },
+    {
+      "id": "floors",
+      "start": 17.021,
+      "end": 21.038
+    },
+    {
+      "id": "ad",
+      "start": 22.588,
+      "end": 26.443
+    },
+    {
+      "id": "schedule",
+      "start": 27.593,
+      "end": 31.296
+    },
+    {
+      "id": "here",
+      "start": 31.746,
+      "end": 36.553
+    },
+    {
+      "id": "outro",
+      "start": 37.003,
+      "end": 40.381
+    }
+  ]
+}

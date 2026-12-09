@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Экзаменационные билеты по химии для первого курса. Конспекты, решения задач и помощь DeepSeek.">
+  <title>Химия · Логос Путеводитель</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./bank.js" defer></script><script src="./studio.js" defer></script><script src="./study.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap bar"><a class="brand" href="/">ЛОГОС<span> / Путеводитель</span></a><button id="theme" type="button">Тёмная тема</button></div></header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="subject">
+      <div><div class="meta">ООД.12 · I курс · I семестр</div><h1 id="subject">Химия<span>.</span></h1><p>Подготовка к экзамену</p><button class="primary" id="random" disabled>Случайный билет ↗</button></div>
+      <figure><img src="./methane.webp" alt="Тетраэдрическая модель метана"><figcaption>CH₄ <span>Метан · 109,5°</span></figcaption></figure>
+    </section>
+    <nav id="modes" aria-label="Разделы подготовки"></nav><section id="workspace" hidden></section><div class="desk">
+      <aside aria-label="Каталог билетов"><h2>Билеты <small>17</small></h2><label for="search">Поиск по номеру или теме</label><input id="search" type="search" placeholder="Например, спирты"><nav id="tickets" aria-label="Выбор билета"></nav><p id="empty" hidden>Совпадений нет. Попробуй другую тему.</p></aside>
+      <section id="sheet" aria-labelledby="ticket"><div class="sheet-head"><div class="meta">Экзаменационный билет</div><h2 id="ticket" tabindex="-1">Загрузка…</h2></div><div id="ticketTools"></div><div id="questions"></div></section>
+    </div>
+    <noscript>Для выбора билетов включи JavaScript в браузере.</noscript>
+  </main>
+  <dialog id="helper"><form method="dialog" class="dialog-head"><h2>Помощник DeepSeek</h2><button aria-label="Закрыть">✕</button></form>
+    <p id="context"></p><div id="thread"></div><form id="ask"><label for="message">Вопрос по теме</label><textarea id="message" required maxlength="1000" rows="3"></textarea><p class="hint">DeepSeek получит задание, вопрос и последние реплики этого диалога.</p><button class="primary" id="send">Отправить</button></form><div id="reply" role="status" aria-live="polite"></div>
+  </dialog>
+</body>
+</html>
+

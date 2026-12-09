@@ -1,0 +1,191 @@
+/* Финальный слой оформления. Подключается после всех остальных и делает
+   интерфейс спокойным и плоским: без цветных плашек под иконками, градиентов,
+   теней и «подъёма» карточек, без размытия стекла, с умеренными заголовками.
+   3D-сцена и шапка главного экрана (.home-hero) здесь не трогаются.
+   Всё здесь — поправки поверх существующих стилей, а не новая вёрстка. */
+
+/* ---------- Токены: меньше скруглений, почти нет теней ---------- */
+:root {
+  --r-sm: 8px;
+  --r-md: 10px;
+  --r-lg: 12px;
+  --shadow-rest: none;
+  --shadow-hover: none;
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-md: 0 8px 24px -14px rgba(15, 25, 50, .22);
+  --shadow-lg: 0 14px 36px -16px rgba(15, 25, 50, .28);
+}
+:root[data-theme='dark'] {
+  --shadow-rest: none;
+  --shadow-hover: none;
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-md: 0 8px 24px -14px rgba(0, 0, 0, .6);
+  --shadow-lg: 0 14px 36px -16px rgba(0, 0, 0, .7);
+}
+
+/* ---------- Ритм: секции ближе друг к другу ---------- */
+.section-pad { padding-block: 64px; }
+@media (max-width: 680px) { .section-pad { padding-block: 44px; } }
+
+/* ---------- Типографика ---------- */
+h1, h2, h3 { text-wrap: balance; }
+p, .docs-lead { text-wrap: pretty; }
+.site-main h1:not(:is(.home-hero, .edition-hero, .instrument-intro) h1) { font-size: clamp(28px, 3.4vw, 38px) !important; letter-spacing: -.015em; line-height: 1.12; }
+.site-main :is(.section-top, .ab-section-head, .directory-head, .break-walk-head, .arcade-intro, .services-help-inner, .play-teaser-copy) h2 { font-size: clamp(21px, 2.2vw, 26px) !important; letter-spacing: -.01em; line-height: 1.2; }
+input[type='checkbox'], input[type='radio'], input[type='range'], progress { accent-color: var(--action-bg, var(--blue)); }
+time, [class*='countdown'] { font-variant-numeric: tabular-nums; }
+
+/* ---------- Плоские поверхности: рамка вместо тени, умеренные скругления ---------- */
+:is(.home-task, .day-card, .ab-part, .ai-promo, .service-card, .directory-card, .teacher-card, .quick-place-card, .room-card, .game-panel, .game-mode-card, .room-detail-panel, .map-plan-panel, .ab-photo) { border-radius: var(--r-lg); }
+[class*='-card']:not(.home-hero *), [class*='-panel']:not(.map-settings-panel):not(.home-hero *) { box-shadow: none !important; }
+.day-card-lesson { background: var(--surface); }
+.day-tour::before { display: none; }
+
+/* Никакого «стекла»: размытие фона убрано везде, кроме главного экрана. */
+body *:not(.home-hero):not(.home-hero *) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+:root[data-theme] .hd.site-header, :root[data-theme] .hd.site-header.scrolled { background: var(--bg); box-shadow: none; border-bottom-color: var(--line); }
+
+/* ---------- Значки: без цветных плашек, один спокойный тон ---------- */
+[class*='hd-tone-'] { --hd-tone: var(--muted) !important; }
+:is(.hd-menu-icon, .ab-part-icon, .ai-promo-icon, .day-icon) { color: var(--muted) !important; background: var(--surface-soft) !important; box-shadow: none !important; }
+:is(.ab-part, .ai-promo, .hd-menu-card):hover :is(.ab-part-icon, .ai-promo-icon, .hd-menu-icon) { transform: none !important; }
+.nav-badge { color: var(--muted) !important; background: transparent !important; box-shadow: inset 0 0 0 1px var(--line) !important; font-weight: 600; letter-spacing: .04em; }
+
+/* ---------- Обложки карточек кабинетов: без пастельных градиентов ---------- */
+.directory-card-cover { --cover-bg: var(--surface-soft) !important; --cover-ink: var(--muted-2) !important; }
+.directory-card-cover:not(:has(.directory-card-photo))::before { display: none; }
+.directory-card-cover .directory-card-icon { color: var(--muted-2) !important; background: transparent !important; box-shadow: none !important; }
+
+/* ---------- Пространства без фото: ровная подложка вместо цветного градиента ---------- */
+.service-card-art { --art-bg: var(--surface-soft) !important; --art-ink: var(--muted-2) !important; }
+.service-card-art::before { display: none; }
+.service-card-photo:hover .service-card-art svg, .directory-card-media:hover .directory-card-icon { transform: none !important; }
+.service-card-photo:hover .room-photo img, .directory-card-media:hover .directory-card-photo, .quick-place-card:hover .quick-place-photo { transform: none !important; }
+
+/* ---------- «О проекте»: команда без цветных квадратов ---------- */
+.ab-photo { background: var(--surface-soft) !important; }
+.ab-photo-initials { color: var(--muted-2) !important; font-size: 32px; font-weight: 600; }
+
+/* ---------- Преподаватели: одно главное действие, но без сплошной заливки ---------- */
+.teacher-card .teacher-action-primary { color: var(--blue) !important; background: var(--blue-soft) !important; box-shadow: none !important; }
+.teacher-card .teacher-action-primary:hover { background: color-mix(in srgb, var(--blue) 16%, var(--surface)) !important; }
+
+/* ---------- Движение: только плавное появление, без сдвигов и поворотов ---------- */
+.reveal, .reveal-up, .reveal-down, .reveal-left, .reveal-right, .reveal-scale, .reveal:not(.reveal-visible) { transform: none !important; }
+@keyframes page-enter { from { opacity: .5; } to { opacity: 1; } }
+@keyframes clean-page-in { from { opacity: .5; } to { opacity: 1; } }
+@keyframes page-enter-premium { from { opacity: .5; } to { opacity: 1; } }
+@media (hover: hover) {
+  :is(.home-task, .day-card, .ab-part, .ai-promo, .service-card, .directory-card, .teacher-card, .quick-place-card, .room-card, .floor-tab, .game-mode-card):hover { transform: none !important; }
+}
+
+/* ---------- Кнопки и интерактивные элементы: одно поведение везде ---------- */
+:is(.button, .hd-seg button, .map-filter, .directory-chip, .map-zoom-button, .map-view-switch button, .day-chip, .search-nearby a, .icon-button, .theme-toggle, .search-trigger) {
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+:is(.button, .hd-seg button, .map-filter, .directory-chip, .map-zoom-button, .map-view-switch button, .day-chip, .search-nearby a, .icon-button, .theme-toggle, .search-trigger):active { transform: translateY(1px); }
+:is(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: inherit; }
+:root[data-theme='dark'] :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline-color: #5c95ff; }
+:is(button, [role='button']):disabled { cursor: not-allowed; }
+
+/* ---------- Карта: шапка панели не выталкивает кнопки за край ---------- */
+.map-panel-heading { flex-wrap: wrap; }
+.map-view-actions { flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 560px) {
+  .map-panel-heading > span:first-child { flex: 1 1 100%; }
+  .map-view-actions { width: 100%; justify-content: space-between; }
+  .map-view-actions .map-zoom-button { flex: 1 1 auto; }
+}
+
+/* ---------- Поиск по справочнику ---------- */
+.directory-search-bar kbd { display: none; }
+
+/* ---------- Подвал: ровная сетка и аккуратная нижняя строка ---------- */
+.footer-top { grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: 32px 40px; align-items: start; }
+.footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; }
+.footer-legal { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.footer-legal button { padding: 0; border: 0; color: inherit; background: none; font: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; transition: text-decoration-color .15s; }
+.footer-legal :is(a, button):hover { text-decoration: underline; text-underline-offset: 3px; }
+.footer-link { min-height: 32px; transition: color .15s, transform .15s; }
+@media (hover: hover) { .footer-link:hover { transform: translateX(2px); } }
+@media (max-width: 900px) {
+  .footer-top { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; }
+  .footer-brand-block { grid-column: 1 / -1; }
+  .footer-links-group:last-child { grid-column: 1 / -1; }
+  .footer-links-group:last-child .footer-link { display: inline-flex; margin-right: 18px; }
+}
+@media (max-width: 560px) {
+  .footer-bottom { flex-direction: column; align-items: flex-start; }
+  .footer-bottom { gap: 6px; padding: 14px 0 18px; }
+  .footer-legal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); justify-items: start; align-items: center; gap: 0 16px; width: 100%; }
+  .footer-legal :is(a, button) { display: inline-flex; align-items: center; min-height: 40px; text-align: left; }
+}
+
+/* ---------- Телефон: пальцем должно быть удобно ---------- */
+@media (max-width: 680px) {
+  .button { min-height: 44px; }
+  .section-top { gap: 10px; }
+  .home-day-grid, .home-task-grid, .quick-place-grid { gap: 12px; }
+  .quick-place-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .quick-place-card { min-height: 124px; padding: 12px; }
+  .quick-place-copy strong { font-size: 15px; }
+}
+
+/* ---------- Плавность и «Уменьшить движение» ---------- */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+  :is(.button, .hd-seg button, .map-filter, .directory-chip):active { transform: none; }
+}
+
+/* ---------- Тёмная тема: кнопки действия с читаемым белым текстом ---------- */
+:root[data-theme='dark'] { --action-bg: #3f66ea; --action-hover: #4d74f2; }
+:root[data-theme='dark'] :is(.button-primary, .rt-go, .rt-next, .ex-next, .cookie-primary, .route-submit) { color: #fff; background: var(--action-bg); }
+:root[data-theme='dark'] :is(.button-primary, .rt-go, .rt-next, .ex-next, .cookie-primary, .route-submit):hover { background: var(--action-hover); }
+
+/* ---------- Тёмная тема: одна палитра ---------- */
+/* Старые правила тёмной темы местами остались тёпло-серыми, а основная палитра
+   сине-графитовая (soft.css). Здесь всё приводится к ней. */
+:root[data-theme='dark'] .button-white { color: var(--bg); background: var(--ink); }
+:root[data-theme='dark'] :is(.home-hero, .home-hero.hero-mesh) { background: radial-gradient(55% 80% at 85% 20%, rgba(91, 124, 247, .16), transparent 70%), radial-gradient(40% 60% at 5% 100%, rgba(91, 124, 247, .08), transparent 70%), var(--bg); }
+:root[data-theme='dark'] .floor-preview-band { background: linear-gradient(180deg, var(--surface-soft), var(--surface)); }
+:root[data-theme='dark'] :is(.about-team-band, .faq-band, .route-hint-band, .services-help-band, .about-values-band) { background: var(--surface); }
+:root[data-theme='dark'] :is(.site-footer, .footer-top) { background: var(--surface); }
+:root[data-theme='dark'] .site-footer { border-top: 1px solid var(--line); }
+:root[data-theme='dark'] .yandex-nav-hud { background: color-mix(in srgb, var(--surface) 94%, transparent); }
+:root[data-theme='dark'] .floor-map-art svg > :is(rect, path)[fill='#D9D9D9'] { fill: var(--map-bg); }
+:root[data-theme='dark'] .floor-map-art svg > :is(rect, path)[fill='#878DA2'] { fill: #3a4157; }
+:root[data-theme='dark'] .home-hero-scene { --shade: rgba(17, 19, 27, .96); --shade-mid: rgba(17, 19, 27, .5); --scene-label: rgba(233, 235, 244, .5); }
+
+/* ---------- Подпись маршрута на 3D-сцене главной: просто текст, без плашки ---------- */
+.home-hero .hero-scene-caption {
+  bottom: 56px;
+  display: grid;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  text-align: right;
+  animation: none;
+}
+.home-hero .hero-scene-caption small { color: rgba(225, 234, 255, .7); font-size: 12px; font-weight: 500; }
+.home-hero .hero-scene-caption strong { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; color: #fff; font-size: 14px; font-weight: 600; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .3); text-underline-offset: 4px; transition: text-decoration-color .15s; }
+.home-hero .hero-scene-caption:hover, :root[data-theme='dark'] .home-hero .hero-scene-caption:hover { background: none; }
+.home-hero .hero-scene-caption:hover strong { text-decoration-color: currentColor; }
+:root[data-theme='dark'] .home-hero .hero-scene-caption { background: none; border: 0; }
+:root[data-theme='dark'] .home-hero .hero-scene-caption small { color: var(--muted); }
+.home-hero-scene .home-hero-inner { padding-bottom: 64px; }
+/* На телефоне подпись не помещается и ложилась поверх кнопок «Смотреть карту» и «Маршрут». */
+@media (max-width: 860px) {
+  .home-hero .hero-scene-caption { display: none; }
+  .home-hero-scene .home-hero-inner { padding-bottom: 36px; }
+  /* Две кнопки под поиском — одной высоты, формы и размера текста. */
+  .home-hero .home-hero-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-hero .home-hero-actions :is(.home-map-cta, .home-plain-link) { height: 48px; min-height: 48px; padding: 0 12px; border-radius: 14px; font-size: 14px !important; font-weight: 650; line-height: 1; box-shadow: none; }
+}
